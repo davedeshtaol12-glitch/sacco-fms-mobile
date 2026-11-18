@@ -22,4 +22,4 @@ for i in $(seq 1 30); do [ "$(docker exec $PG psql -U sacco -d $DB -Atc "select 
 docker exec $PG psql -U sacco -d $DB -Atc "insert into app_users(id,tenant_id,email,password_hash,role,enabled) select gen_random_uuid(),tenant_id,'admin2@flut.local',password_hash,'TENANT_ADMIN',true from app_users where email='admin@flut.local'" >/dev/null
 export SACCO_REAL_API=http://127.0.0.1:18080 SACCO_REAL_TENANT=FLUT SACCO_REAL_ADMIN=admin@flut.local SACCO_REAL_ADMIN_PASSWORD="$ADMIN_PASS" SACCO_REAL_DB=$DB SACCO_REAL_PG=$PG
 node integration_real/seed_real_data.mjs
-flutter test -j 1 integration_real/real_api_test.dart integration_real/financial_real_test.dart integration_real/financial_ui_real_test.dart
+flutter test -j 1 integration_real/real_api_test.dart integration_real/financial_real_test.dart integration_real/hardware_real_test.dart integration_real/financial_ui_real_test.dart

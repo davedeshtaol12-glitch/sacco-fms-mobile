@@ -568,6 +568,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noLinkedAccounts => 'No accounts are linked to the app yet.';
 
   @override
+  String get lockTitle => 'Locked';
+
+  @override
+  String get lockMessage =>
+      'For your security the app locked after a period of inactivity. Unlock it with your phone\'s fingerprint, face or screen lock.';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get unlockReason => 'Unlock your banking app';
+
+  @override
+  String get unlockFailed => 'The phone did not unlock the app. Try again.';
+
+  @override
+  String get lockUnavailable =>
+      'This phone has no screen lock or biometrics set up, so it cannot unlock the app. Sign out and sign in again.';
+
+  @override
+  String get keyProtection => 'Phone key protection';
+
+  @override
+  String get keyLevelSoftware => 'Software key';
+
+  @override
+  String get keyLevelTee => 'Hardware-backed key (secure hardware)';
+
+  @override
+  String get keyLevelStrongbox => 'Hardware-backed key (StrongBox)';
+
+  @override
+  String get keyLevelEnclave => 'Hardware-backed key (Secure Enclave)';
+
+  @override
+  String get keyProtectionSoftwareWarning =>
+      'This phone\'s key is kept in software. You can see your accounts, but money transfers are not allowed from this phone.';
+
+  @override
+  String get keyProtectionHardwareOk =>
+      'This phone\'s key is protected by secure hardware.';
+
+  @override
+  String get keyAssertedNote =>
+      'Reported by the app; your SACCO cannot yet verify it.';
+
+  @override
+  String get upgradeKey => 'Protect this phone with secure hardware';
+
+  @override
+  String get upgradeKeyTitle => 'Move to a hardware-protected key';
+
+  @override
+  String get upgradeKeyBody =>
+      'Your SACCO will send a one-time code to the phone number on file. This phone then gets a key that never leaves its secure hardware, and the old software key is removed.';
+
+  @override
+  String get upgradeUnavailable =>
+      'This phone cannot protect keys with secure hardware.';
+
+  @override
+  String get upgradeStart => 'Send code';
+
+  @override
+  String get upgradeFinish => 'Finish';
+
+  @override
+  String get upgradeDone => 'This phone now uses a hardware-protected key.';
+
+  @override
+  String get upgradeCredential => 'Credential (PIN or password)';
+
+  @override
+  String get upgradeCode => 'One-time code';
+
+  @override
+  String get upgradeNotNeeded =>
+      'This phone already uses a hardware-protected key.';
+
+  @override
+  String get upgradeWorking => 'Working';
+
+  @override
   String get security => 'Security';
 
   @override

@@ -77,12 +77,16 @@ class MemberSummary {
 }
 
 class MyDevice {
-  const MyDevice({required this.id, required this.name, required this.platform, required this.keyAlgorithm, required this.keyFingerprint, required this.registeredAt, required this.lastSeenAt, required this.current});
+  const MyDevice({required this.id, required this.name, required this.platform, required this.keyAlgorithm, required this.keyFingerprint, required this.registeredAt, required this.lastSeenAt, required this.current, this.keySecurityLevel = 'SOFTWARE', this.keySecuritySource = 'LEGACY'});
   final String id;
   final String name;
   final String? platform;
   final String? keyAlgorithm;
   final String? keyFingerprint;
+
+  /// SOFTWARE, TEE, STRONGBOX or SECURE_ENCLAVE as the SACCO recorded it; the source says it was reported by the app (CLIENT_ASSERTED) or predates the level (LEGACY).
+  final String keySecurityLevel, keySecuritySource;
+  bool get isHardwareProtected => const {'TEE', 'STRONGBOX', 'SECURE_ENCLAVE'}.contains(keySecurityLevel);
   final DateTime? registeredAt;
   final DateTime? lastSeenAt;
   final bool current;
@@ -92,6 +96,8 @@ class MyDevice {
         platform: j['platform'] as String?,
         keyAlgorithm: j['keyAlgorithm'] as String?,
         keyFingerprint: j['keyFingerprint'] as String?,
+        keySecurityLevel: (j['keySecurityLevel'] as String?) ?? 'SOFTWARE',
+        keySecuritySource: (j['keySecuritySource'] as String?) ?? 'LEGACY',
         registeredAt: j['registeredAt'] == null ? null : DateTime.tryParse(j['registeredAt'] as String),
         lastSeenAt: j['lastSeenAt'] == null ? null : DateTime.tryParse(j['lastSeenAt'] as String),
         current: j['current'] == true,

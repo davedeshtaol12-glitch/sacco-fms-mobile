@@ -64,7 +64,7 @@ class DevicesScreen extends ConsumerWidget {
                     if (d.current) const Chip(label: Text('This phone')),
                   ]),
                   const SizedBox(height: 4),
-                  Text([if (d.registeredAt != null) 'Added ${_fmt.format(d.registeredAt!.toLocal())}', if (d.lastSeenAt != null) 'Last used ${_fmt.format(d.lastSeenAt!.toLocal())}', if (d.keyFingerprint != null) 'Key ${d.keyFingerprint}'].join('\n'), style: Theme.of(context).textTheme.bodySmall),
+                  Text([if (d.registeredAt != null) 'Added ${_fmt.format(d.registeredAt!.toLocal())}', if (d.lastSeenAt != null) 'Last used ${_fmt.format(d.lastSeenAt!.toLocal())}', if (d.keyFingerprint != null) 'Key ${d.keyFingerprint}', 'Key protection: ${d.keySecurityLevel == 'SOFTWARE' ? 'software (no money transfers)' : d.keySecurityLevel.toLowerCase().replaceAll('_', ' ')}'].join('\n'), style: Theme.of(context).textTheme.bodySmall),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, children: [
                     TextButton.icon(icon: const Icon(Icons.report_gmailerrorred), label: const Text('Report lost'), onPressed: () => _lostOrRemove(context, ref, d, lost: true)),

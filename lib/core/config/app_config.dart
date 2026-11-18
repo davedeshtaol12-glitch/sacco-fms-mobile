@@ -36,6 +36,24 @@ class Features {
   }
 }
 
+/// Local security of the app on the phone. After this many seconds without a touch (or in the background)
+/// the app locks and needs the phone's own unlock; with `localUnlock` false the period ends the session instead.
+/// This never authorises a transaction: the SACCO still requires the device-key signature and the credential.
+class SecurityConfig {
+  const SecurityConfig({this.inactivityLockSeconds = 120, this.localUnlock = true});
+  final int inactivityLockSeconds;
+  final bool localUnlock;
+  factory SecurityConfig.fromJson(Object? j) {
+    if (j == null) return const SecurityConfig();
+    if (j is! Map<String, dynamic>) throw ConfigException('security must be an object');
+    final s = j['inactivityLockSeconds'] ?? 120;
+    if (s is! int || s < 30 || s > 3600) throw ConfigException('security.inactivityLockSeconds must be a whole number from 30 to 3600');
+    final u = j['localUnlock'] ?? true;
+    if (u is! bool) throw ConfigException('security.localUnlock must be true or false');
+    return SecurityConfig(inactivityLockSeconds: s, localUnlock: u);
+  }
+}
+
 class AppConfig {
   AppConfig({
     required this.environment,
@@ -43,6 +61,7 @@ class AppConfig {
     required this.tenantCode,
     required this.branding,
     this.features = const Features(),
+    this.security = const SecurityConfig(),
     this.calendar = CalendarSystem.gregorian,
     this.defaultLocale = 'en',
   });
@@ -52,6 +71,7 @@ class AppConfig {
   final String tenantCode;
   final Branding branding;
   final Features features;
+  final SecurityConfig security;
   final CalendarSystem calendar;
 
   /// The language used when the phone's language is not one the app has (today: en).
@@ -101,6 +121,7 @@ class AppConfig {
       tenantCode: tenant,
       branding: Branding.fromJson(b),
       features: Features.fromJson(json['features']),
+      security: SecurityConfig.fromJson(json['security']),
       calendar: cal == 'ethiopian' ? CalendarSystem.ethiopian : CalendarSystem.gregorian,
       defaultLocale: loc,
     );

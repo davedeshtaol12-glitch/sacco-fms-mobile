@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
 import '../core/network/api_client.dart';
+import '../core/security/active_device_signer.dart';
 import '../core/security/device_key_store.dart';
+import '../core/security/native_device_key_store.dart';
 import '../core/security/secure_store.dart';
 import '../core/security/session_store.dart';
 import '../features/auth/data/auth_repository.dart';
@@ -21,7 +23,14 @@ final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore(ref.wa
 
 String platformName([TargetPlatform? p]) => switch (p ?? defaultTargetPlatform) { TargetPlatform.android => 'ANDROID', TargetPlatform.iOS => 'IOS', _ => 'OTHER' };
 
-final deviceKeyStoreProvider = Provider<DeviceKeyStore>((ref) => DeviceKeyStore(ref.watch(secureStoreProvider), platformPrefix: platformName().toLowerCase()));
+/// The one device-key object of this installation: hardware-backed where the phone has secure hardware,
+/// the legacy software key for installations registered before Phase 7E-3A, software where there is none.
+final activeSignerProvider = Provider<ActiveDeviceSigner>((ref) {
+  final store = ref.watch(secureStoreProvider);
+  final prefix = platformName().toLowerCase();
+  return ActiveDeviceSigner(store, software: DeviceKeyStore(store, platformPrefix: prefix), native: NativeDeviceKeyStore(store, platformPrefix: prefix));
+});
+final deviceKeyStoreProvider = Provider<DeviceSigner>((ref) => ref.watch(activeSignerProvider));
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(
       baseUrl: ref.watch(appConfigProvider).apiBaseUrl,

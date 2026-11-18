@@ -1054,6 +1054,156 @@ abstract class AppLocalizations {
   /// **'No accounts are linked to the app yet.'**
   String get noLinkedAccounts;
 
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security the app locked after a period of inactivity. Unlock it with your phone\'s fingerprint, face or screen lock.'**
+  String get lockMessage;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your banking app'**
+  String get unlockReason;
+
+  /// No description provided for @unlockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone did not unlock the app. Try again.'**
+  String get unlockFailed;
+
+  /// No description provided for @lockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no screen lock or biometrics set up, so it cannot unlock the app. Sign out and sign in again.'**
+  String get lockUnavailable;
+
+  /// No description provided for @keyProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone key protection'**
+  String get keyProtection;
+
+  /// No description provided for @keyLevelSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Software key'**
+  String get keyLevelSoftware;
+
+  /// No description provided for @keyLevelTee.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware-backed key (secure hardware)'**
+  String get keyLevelTee;
+
+  /// No description provided for @keyLevelStrongbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware-backed key (StrongBox)'**
+  String get keyLevelStrongbox;
+
+  /// No description provided for @keyLevelEnclave.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware-backed key (Secure Enclave)'**
+  String get keyLevelEnclave;
+
+  /// No description provided for @keyProtectionSoftwareWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s key is kept in software. You can see your accounts, but money transfers are not allowed from this phone.'**
+  String get keyProtectionSoftwareWarning;
+
+  /// No description provided for @keyProtectionHardwareOk.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s key is protected by secure hardware.'**
+  String get keyProtectionHardwareOk;
+
+  /// No description provided for @keyAssertedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by the app; your SACCO cannot yet verify it.'**
+  String get keyAssertedNote;
+
+  /// No description provided for @upgradeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect this phone with secure hardware'**
+  String get upgradeKey;
+
+  /// No description provided for @upgradeKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a hardware-protected key'**
+  String get upgradeKeyTitle;
+
+  /// No description provided for @upgradeKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO will send a one-time code to the phone number on file. This phone then gets a key that never leaves its secure hardware, and the old software key is removed.'**
+  String get upgradeKeyBody;
+
+  /// No description provided for @upgradeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot protect keys with secure hardware.'**
+  String get upgradeUnavailable;
+
+  /// No description provided for @upgradeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get upgradeStart;
+
+  /// No description provided for @upgradeFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get upgradeFinish;
+
+  /// No description provided for @upgradeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone now uses a hardware-protected key.'**
+  String get upgradeDone;
+
+  /// No description provided for @upgradeCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential (PIN or password)'**
+  String get upgradeCredential;
+
+  /// No description provided for @upgradeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get upgradeCode;
+
+  /// No description provided for @upgradeNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already uses a hardware-protected key.'**
+  String get upgradeNotNeeded;
+
+  /// No description provided for @upgradeWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get upgradeWorking;
+
   /// No description provided for @security.
   ///
   /// In en, this message translates to:

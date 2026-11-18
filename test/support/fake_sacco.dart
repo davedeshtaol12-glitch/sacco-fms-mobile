@@ -15,7 +15,8 @@ import 'package:sacco_fms_mobile/core/security/secure_store.dart';
 import 'package:sacco_fms_mobile/core/security/session_store.dart';
 import 'package:sacco_fms_mobile/features/auth/presentation/auth_controller.dart';
 
-AppConfig testConfig({AppEnvironment env = AppEnvironment.development, String url = 'http://10.0.2.2:8080'}) => AppConfig(
+AppConfig testConfig({AppEnvironment env = AppEnvironment.development, String url = 'http://10.0.2.2:8080', SecurityConfig security = const SecurityConfig()}) => AppConfig(
+      security: security,
       environment: env,
       apiBaseUrl: Uri.parse(url),
       tenantCode: 'TESTSACCO',
@@ -49,6 +50,7 @@ class FakeSacco {
   final String memberNumber, credential, phone;
 
   String? registeredKey; // base64 SPKI
+  String? registeredLevel; // keySecurityLevel the app reported
   String? deviceId;
   final Set<String> usedNonces = {}, liveNonces = {};
   String? refreshToken, accessToken;
@@ -87,6 +89,7 @@ class FakeSacco {
       case '/api/v1/mobile/public/devices/complete':
         final d = (body['device'] as Map).cast<String, dynamic>();
         registeredKey = d['publicKey'] as String;
+        registeredLevel = d['keySecurityLevel'] as String?;
         deviceId = d['deviceId'] as String;
         if (!await _verify('SACCO-MOBILE-V1|REGISTER|$deviceId|regnonce1', d['proof'] as String)) return err(400, 'The device proof is not valid');
         if (body['credential'] != null && (body['credential'] as String).length < 8) return err(400, 'The credential is too short');
@@ -95,7 +98,8 @@ class FakeSacco {
       case '/api/v1/mobile/public/recovery/verify':
       case '/api/v1/mobile/public/devices/start':
       case '/api/v1/mobile/public/devices/verify':
-        return path.endsWith('start') ? jsonBody(200, {'challengeId': 'c2', 'expiresInSeconds': 300}) : jsonBody(200, {'flowToken': 'flow1', 'expiresInSeconds': 900, 'registrationNonce': 'regnonce1'});
+        if (path.endsWith('start')) return jsonBody(200, {'challengeId': 'c2', 'expiresInSeconds': 300});
+        return body['code'] == '123456' ? jsonBody(200, {'flowToken': 'flow1', 'expiresInSeconds': 900, 'registrationNonce': 'regnonce1'}) : err(400, 'The code is not valid or has expired');
       case '/api/v1/mobile/public/login/challenge':
         final n = 'nonce-${_id()}';
         liveNonces.add(n);
@@ -127,7 +131,7 @@ class FakeSacco {
       case '/api/v1/mobile/devices':
         if (!authed()) return err(401, 'Unauthorized');
         return jsonBody(200, [
-          {'id': 'dev-this', 'name': 'Mobile phone', 'platform': 'ANDROID', 'keyAlgorithm': 'ES256', 'keyFingerprint': 'abcdef0123456789', 'registeredAt': '2026-11-01T10:00:00Z', 'lastSeenAt': '2026-11-17T10:00:00Z', 'current': true},
+          {'id': 'dev-this', 'name': 'Mobile phone', 'platform': 'ANDROID', 'keyAlgorithm': 'ES256', 'keyFingerprint': 'abcdef0123456789', 'keySecurityLevel': registeredLevel ?? 'SOFTWARE', 'keySecuritySource': registeredLevel == null ? 'LEGACY' : 'CLIENT_ASSERTED', 'registeredAt': '2026-11-01T10:00:00Z', 'lastSeenAt': '2026-11-17T10:00:00Z', 'current': true},
           {'id': 'dev-other', 'name': 'Old tablet', 'platform': 'IOS', 'keyAlgorithm': 'ES256', 'keyFingerprint': '0123456789abcdef', 'registeredAt': '2026-10-01T10:00:00Z', 'lastSeenAt': null, 'current': false},
         ]);
       case '/api/v1/mobile/logout':
@@ -166,10 +170,11 @@ class TokenResult {
 }
 
 /// ProviderScope overrides that wire the whole app to a [FakeSacco] and an in-memory secure store.
-List<Override> fakeOverrides(FakeSacco server, {AppConfig? config, MemorySecureStore? store, FakeAdapter? adapter}) {
+List<Override> fakeOverrides(FakeSacco server, {AppConfig? config, MemorySecureStore? store, FakeAdapter? adapter, List<Override> extra = const []}) {
   final secure = store ?? MemorySecureStore();
   final a = adapter ?? FakeAdapter(server.handle);
   return [
+    ...extra,
     appConfigProvider.overrideWithValue(config ?? testConfig()),
     secureStoreProvider.overrideWithValue(secure),
     apiClientProvider.overrideWith((ref) => ApiClient(

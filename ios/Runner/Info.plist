@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock the app with Face ID.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- ATS stays on for every internet host (TLS required). Only local-network loads are allowed, for development against a SACCO test server; the app itself refuses non-https URLs outside development. -->

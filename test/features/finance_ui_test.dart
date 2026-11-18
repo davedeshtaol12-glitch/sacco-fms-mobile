@@ -307,7 +307,7 @@ void main() {
     final epoch0 = c.read(dataEpochProvider);
     expect(c.read(dashboardProvider).hasValue, isTrue);
     // everything visible is only in memory: nothing financial in secure storage
-    expect(store.data.keys.toSet(), {'device.id', 'device.key.d', 'device.key.x', 'device.key.y', 'session.refresh', 'session.member'});
+    expect(store.data.keys.toSet(), {'device.id', 'device.key.d', 'device.key.x', 'device.key.y', 'device.active', 'session.refresh', 'session.member'});
     for (final v in store.data.values) {
       expect(v.contains('12500'), isFalse);
       expect(v.contains('SAV-001'), isFalse);

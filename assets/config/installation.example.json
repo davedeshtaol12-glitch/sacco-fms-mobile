@@ -19,5 +19,9 @@
     "profileUpdates": true
   },
   "calendar": "gregorian",
-  "defaultLocale": "en"
+  "defaultLocale": "en",
+  "security": {
+    "inactivityLockSeconds": 120,
+    "localUnlock": true
+  }
 }

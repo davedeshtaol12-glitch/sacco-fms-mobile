@@ -7,6 +7,7 @@ import '../core/ui/theme.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
+import '../features/lock/app_lock.dart';
 import '../features/auth/presentation/auth_controller.dart';
 
 /// The member app for one SACCO installation: its name, colors and API come from [AppConfig].
@@ -32,6 +33,7 @@ class _SaccoAppState extends ConsumerState<SaccoApp> {
       theme: AppTheme.build(b),
       darkTheme: AppTheme.build(b, brightness: Brightness.dark),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => AppLockHost(child: child ?? const SizedBox()),
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
       // The phone's language when the app has it, otherwise the SACCO's default (today: English).

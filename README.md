@@ -96,3 +96,16 @@ Status: **Phase 7E-2**. Members can see their money. They cannot move any: no tr
 
 ### Not verified here
 No Android emulator or physical device was available; no iOS build was possible. The Android debug and release APKs build. See `docs` in sacco-fms-core (`continuation/IMPLEMENTATION_STATUS.md`) for the Phase 7E-3 release blockers.
+
+
+---
+
+## Phase 7E-3A: hardware-backed device keys, key migration and local lock
+
+- **Native keys.** On Android the device key is an EC P-256 key generated inside the Android Keystore (StrongBox when the phone has it, otherwise the trusted execution environment) with only the SIGN purpose; the app never has the private bytes and asks the Keystore to sign (`MainActivity.kt`). On iOS the key is created in the Secure Enclave and signing is done by the enclave (`AppDelegate.swift`). The Dart side (`NativeDeviceKeyStore`) only sees the public key (X.509 SubjectPublicKeyInfo) and ASN.1 DER signatures, which the API accepts. The protection level the platform reports (TEE, STRONGBOX, SECURE_ENCLAVE or SOFTWARE) is sent at registration; the SACCO records it as client-asserted.
+- **Which key a phone uses** (`ActiveDeviceSigner`): a fresh phone with secure hardware uses the hardware key; a phone registered before this phase keeps its software key, reported as SOFTWARE and never treated as hardware; a phone with no secure hardware uses a software key and says so. Software keys can read banking data but the SACCO refuses money movement for them (403 `KEY_NOT_HARDWARE_PROTECTED`).
+- **Migration.** Profile shows the key protection of this phone; a SOFTWARE phone that can create a hardware key offers "Protect this phone with secure hardware": credential and one-time code (the new-device flow) register the hardware key as a second device, the app switches to it and the old software device and key are removed.
+- **Inactivity lock.** After `security.inactivityLockSeconds` (30 to 3600, default 120) without a touch, or in the background that long, the app covers itself and asks for the phone's own unlock (fingerprint, face or screen lock) via `local_auth`; with `security.localUnlock` false the period ends the session instead; a phone with no screen lock offers sign-out only. **Local unlock opens the screen; it never authorizes a banking action**, and no code path treats it as such.
+- **Tests:** `flutter test` (112 tests passed (89 before plus 13 native-signer and 10 security UI)); `integration_real/run_isolated.sh` runs the real-API tests (31). The native tests use a simulated platform key store and the real-API hardware tests use a simulated hardware key: they prove how the app and the SACCO use the channel, not that any real Keystore or Secure Enclave behaves as described.
+- **Not verified here:** any run on an Android emulator or phone, any iOS build (the Swift file has never been compiled), biometric prompts on a device. These are release blockers for the transfer screens (Phase 7E-3B).
+- Build note for this machine: `android/gradle.properties` sets `kotlin.incremental=false` because the pub cache and the project sit on different drives.

@@ -189,7 +189,7 @@ void main() {
     test('no financial value is written to storage: only the secure store holds anything and only its four known kinds of keys', () {
       for (final f in files) {
         final t = f.readAsStringSync();
-        if (f.path.contains('secure_store') || f.path.contains('device_key_store') || f.path.contains('session_store')) continue;
+        if (['secure_store', 'device_key_store', 'session_store', 'active_device_signer', 'native_device_key_store'].any(f.path.contains)) continue;
         expect(t.contains('SecureStore') && t.contains('.write('), isFalse, reason: f.path);
         expect(t.contains('dart:io') && t.contains('writeAsString'), isFalse, reason: f.path);
       }

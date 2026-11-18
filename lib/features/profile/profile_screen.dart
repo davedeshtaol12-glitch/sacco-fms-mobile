@@ -10,6 +10,8 @@ import '../auth/presentation/auth_controller.dart';
 import '../finance/data/finance_models.dart';
 import '../finance/data/finance_providers.dart';
 import '../finance/ui/finance_widgets.dart';
+import 'profile_providers.dart';
+import 'upgrade_key_screen.dart';
 
 String updateFieldLabel(dynamic l, String f) => switch (f) { 'PHONE' => l.fieldPhone, 'EMAIL' => l.fieldEmail, 'ADDRESS' => l.fieldAddress, _ => f };
 String updateStatusLabel(dynamic l, String s) => switch (s) { 'PENDING' => l.requestPending, 'APPROVED' => l.requestApproved, 'REJECTED' => l.requestRejected, 'CANCELLED' => l.requestCancelled, _ => s };
@@ -87,6 +89,8 @@ class ProfileScreen extends ConsumerWidget {
           SectionHeader(l.security),
           Card(
             child: Column(children: [
+              const _KeyProtectionTile(),
+              const Divider(height: 1),
               ListTile(leading: const Icon(Icons.phone_android), title: Text(l.myDevices), subtitle: Text(l.myDevicesHint), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/devices')),
               const Divider(height: 1),
               ListTile(leading: const Icon(Icons.password), title: Text(l.changeCredential), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/credential')),
@@ -208,6 +212,30 @@ class _SheetState extends ConsumerState<UpdateRequestSheet> {
           BusyButton(label: l.sendRequest, busy: _busy, onPressed: _send),
         ]),
       ),
+    );
+  }
+}
+
+String keyLevelLabel(dynamic l, String level) => switch (level) { 'TEE' => l.keyLevelTee, 'STRONGBOX' => l.keyLevelStrongbox, 'SECURE_ENCLAVE' => l.keyLevelEnclave, _ => l.keyLevelSoftware };
+
+/// The protection of the key on THIS phone as the SACCO recorded it, with the way to upgrade a software key.
+class _KeyProtectionTile extends ConsumerWidget {
+  const _KeyProtectionTile();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = tr(context);
+    final current = ref.watch(devicesProvider).value?.where((d) => d.current).firstOrNull;
+    if (current == null) return ListTile(leading: const Icon(Icons.shield_outlined), title: Text(l.keyProtection));
+    final hw = current.isHardwareProtected;
+    final canUpgrade = !hw && (ref.watch(upgradeNeededProvider).value ?? false);
+    return ListTile(
+      leading: Icon(hw ? Icons.verified_user : Icons.shield_outlined, color: hw ? null : Theme.of(context).colorScheme.error),
+      title: Text(l.keyProtection),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text([keyLevelLabel(l, current.keySecurityLevel), hw ? l.keyProtectionHardwareOk : l.keyProtectionSoftwareWarning, if (current.keySecuritySource == 'CLIENT_ASSERTED') l.keyAssertedNote].join('\n')),
+        if (canUpgrade) Padding(padding: const EdgeInsets.only(top: 8), child: FilledButton.tonal(onPressed: () => context.push('/profile/upgrade-key'), child: Text(l.upgradeKey))),
+      ]),
+      isThreeLine: true,
     );
   }
 }

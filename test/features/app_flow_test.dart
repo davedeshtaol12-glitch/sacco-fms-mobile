@@ -9,10 +9,12 @@ import 'package:sacco_fms_mobile/core/security/device_key_store.dart';
 import 'package:sacco_fms_mobile/core/security/secure_store.dart';
 import 'package:sacco_fms_mobile/features/auth/presentation/auth_controller.dart';
 
+import '../support/fake_native.dart';
 import '../support/fake_sacco.dart';
 
 /// Pumps the whole app against the fake SACCO API. A tall surface keeps every control on screen.
 Future<ProviderContainer> launch(WidgetTester t, FakeSacco server, {AppConfig? config, MemorySecureStore? store}) async {
+  FakeNativePlatform(available: false, level: 'SOFTWARE').install();
   t.view.physicalSize = const Size(900, 2000);
   t.view.devicePixelRatio = 2.0;
   addTearDown(t.view.resetPhysicalSize);
@@ -252,6 +254,8 @@ void main() {
     await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('My devices'), 200);
+    await t.drag(find.byType(ListView).first, const Offset(0, -200));
+    await t.pumpAndSettle();
     await t.tap(find.text('My devices'));
     await t.pumpAndSettle();
     expect(find.text('This phone'), findsOneWidget);

@@ -23,7 +23,7 @@ class AuthRepository {
   });
 
   final ApiClient api;
-  final DeviceKeyStore keys;
+  final DeviceSigner keys;
   final SessionStore sessions;
   final String tenantCode;
 
@@ -31,15 +31,17 @@ class AuthRepository {
   final String platform;
   final String deviceLabel;
 
-  Future<Map<String, dynamic>> _device(String registrationNonce) async {
-    final id = await keys.identity();
+  Future<Map<String, dynamic>> _device(String registrationNonce, {DeviceSigner? signer}) async {
+    final s = signer ?? keys;
+    final id = await s.identity();
     return {
       'deviceId': id.deviceId,
       'name': deviceLabel,
       'platform': platform,
       'keyAlgorithm': DeviceIdentity.algorithm,
       'publicKey': id.publicKeyBase64,
-      'proof': await keys.sign(SignedMessages.register(id.deviceId, registrationNonce)),
+      'keySecurityLevel': id.securityLevel,
+      'proof': await s.sign(SignedMessages.register(id.deviceId, registrationNonce)),
     };
   }
 
@@ -65,8 +67,9 @@ class AuthRepository {
   Future<EnrolmentStatus> completeRecovery(FlowToken flow, String newCredential) async =>
       EnrolmentStatus.fromJson(await api.post(Endpoints.recoveryComplete, {'flowToken': flow.flowToken, 'newCredential': newCredential, 'device': await _device(flow.registrationNonce)}) as Map<String, dynamic>);
 
-  Future<EnrolmentStatus> completeNewDevice(FlowToken flow) async =>
-      EnrolmentStatus.fromJson(await api.post(Endpoints.deviceComplete, {'flowToken': flow.flowToken, 'device': await _device(flow.registrationNonce)}) as Map<String, dynamic>);
+  /// Registers a device with the SACCO; [signer] registers another key than the active one (the hardware upgrade).
+  Future<EnrolmentStatus> completeNewDevice(FlowToken flow, {DeviceSigner? signer}) async =>
+      EnrolmentStatus.fromJson(await api.post(Endpoints.deviceComplete, {'flowToken': flow.flowToken, 'device': await _device(flow.registrationNonce, signer: signer)}) as Map<String, dynamic>);
 
   // ------------------------------------------------------------------ sign-in and session
   Future<bool> canSignIn() async => await keys.hasIdentity() && await sessions.memberNumber() != null;

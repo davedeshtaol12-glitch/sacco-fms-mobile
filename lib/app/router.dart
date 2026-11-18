@@ -12,6 +12,7 @@ import '../features/loans/loans_screens.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/profile_screens.dart';
+import '../features/profile/upgrade_key_screen.dart';
 import '../features/savings/savings_screens.dart';
 import '../features/shares/shares_screens.dart';
 import '../features/shell/app_shell.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen(), routes: [
               GoRoute(path: 'devices', builder: (_, _) => const DevicesScreen()),
               GoRoute(path: 'credential', builder: (_, _) => const ChangeCredentialScreen()),
+              GoRoute(path: 'upgrade-key', builder: (_, _) => const UpgradeKeyScreen()),
             ]),
           ]),
       };

@@ -9,9 +9,15 @@ import 'secure_store.dart';
 /// The identity this installation presents to the SACCO's API: a label (device id) and the
 /// public half of a P-256 key. The private half never leaves [DeviceKeyStore].
 class DeviceIdentity {
-  const DeviceIdentity({required this.deviceId, required this.publicKeyBase64});
+  const DeviceIdentity({required this.deviceId, required this.publicKeyBase64, this.securityLevel = 'SOFTWARE'});
   final String deviceId;
   final String publicKeyBase64;
+
+  /// How the private key is protected: SOFTWARE (held in app-readable secure storage), TEE (Android
+  /// Keystore in the trusted execution environment), STRONGBOX (Android StrongBox secure element) or
+  /// SECURE_ENCLAVE (iOS). Money movement needs one of the last three.
+  final String securityLevel;
+  bool get isHardwareProtected => const {'TEE', 'STRONGBOX', 'SECURE_ENCLAVE'}.contains(securityLevel);
 
   /// The only algorithm this app registers (ECDSA, P-256, SHA-256). The backend also accepts
   /// ED25519; ES256 is what the Android Keystore and the iOS Secure Enclave support natively, so a
@@ -29,7 +35,16 @@ class DeviceIdentity {
 /// Known limit (reported in the README): the key is held in secure storage and loaded into memory
 /// to sign, so it is not a non-exportable hardware key. Moving signing into the Secure Enclave or
 /// StrongBox needs a native plugin and a physical device to verify; the API contract does not change.
-class DeviceKeyStore {
+/// Anything that can prove a device key: the hardware-backed native signer, or the software key used by
+/// installations created before Phase 7E-3A (and where the platform offers no secure hardware).
+abstract class DeviceSigner {
+  Future<DeviceIdentity> identity();
+  Future<bool> hasIdentity();
+  Future<String> sign(String message);
+  Future<void> wipe();
+}
+
+class DeviceKeyStore implements DeviceSigner {
   DeviceKeyStore(this._store, {String platformPrefix = 'device', Random? random})
       : _prefix = platformPrefix,
         _random = random ?? Random.secure();
@@ -76,6 +91,7 @@ class DeviceKeyStore {
   }
 
   /// The device id and public key, creating both on first use.
+  @override
   Future<DeviceIdentity> identity() async {
     var id = await _store.read(_kId);
     var d = await _store.read(_kD), x = await _store.read(_kX), y = await _store.read(_kY);
@@ -98,9 +114,11 @@ class DeviceKeyStore {
   }
 
   /// True when this installation already has a key and device id (it can sign in, or recover).
+  @override
   Future<bool> hasIdentity() async => await _store.read(_kD) != null && await _store.read(_kId) != null;
 
   /// base64 of the 64-byte `r||s` ECDSA signature of the UTF-8 [message] (a form the API accepts).
+  @override
   Future<String> sign(String message) async {
     await identity();
     final d = _int(base64.decode((await _store.read(_kD))!));
@@ -111,6 +129,7 @@ class DeviceKeyStore {
 
   /// Removes the key and the device id. Used when this device is revoked or reported lost: the
   /// old key is useless to the SACCO and must not linger.
+  @override
   Future<void> wipe() async {
     for (final k in [_kId, _kD, _kX, _kY]) {
       await _store.delete(k);
