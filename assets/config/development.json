@@ -1,0 +1,11 @@
+{
+  "environment": "development",
+  "apiBaseUrl": "http://10.0.2.2:8080",
+  "tenantCode": "DEMO",
+  "branding": {
+    "name": "Demo SACCO (development)",
+    "shortName": "DEMO",
+    "primaryColor": "#0B6E4F",
+    "secondaryColor": "#F2A900"
+  }
+}

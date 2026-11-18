@@ -1,0 +1,14 @@
+{
+  "environment": "production",
+  "apiBaseUrl": "https://api.your-sacco.example",
+  "tenantCode": "YOURSACCO",
+  "branding": {
+    "name": "Your SACCO Society Ltd",
+    "shortName": "YSACCO",
+    "primaryColor": "#1D4ED8",
+    "secondaryColor": "#F59E0B",
+    "logoAsset": null,
+    "supportPhone": "+000000000",
+    "supportEmail": "support@your-sacco.example"
+  }
+}
