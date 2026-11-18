@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sacco_fms_mobile/app/app.dart';
+import 'package:sacco_fms_mobile/app/providers.dart';
 import 'package:sacco_fms_mobile/app/router.dart';
 import 'package:sacco_fms_mobile/core/config/app_config.dart';
 import 'package:sacco_fms_mobile/core/security/device_key_store.dart';
@@ -19,6 +20,7 @@ Future<ProviderContainer> launch(WidgetTester t, FakeSacco server, {AppConfig? c
   final overrides = fakeOverrides(server, config: config, store: store);
   late ProviderContainer container;
   await t.pumpWidget(ProviderScope(
+    retry: noAutomaticRetry,
     overrides: overrides,
     child: Consumer(builder: (c, ref, _) {
       container = ProviderScope.containerOf(c);
@@ -83,18 +85,20 @@ void main() {
       expect(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)), findsOneWidget, reason: label);
     }
     expect(find.text('Hello, Amina Test'), findsOneWidget);
-    expect(find.text('Coming in Phase 7E-2'), findsOneWidget);
-    for (final label in ['Savings', 'Loans', 'Shares']) {
-      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    expect(find.text('Total savings'), findsOneWidget);
+    for (final e in {'Savings': 'Ordinary savings', 'Loans': 'Business loan', 'Shares': 'Ordinary share'}.entries) {
+      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(e.key)));
       await t.pumpAndSettle();
-      expect(find.text('Coming in Phase 7E-2'), findsOneWidget, reason: label);
+      expect(find.text(e.value), findsWidgets, reason: e.key);
     }
     // nothing sensitive is in plain storage: only secure-store keys, and the access token is absent
     expect(store.data.values.any((v) => v == server.accessToken), isFalse);
     await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await t.pumpAndSettle();
-    expect(find.text('Member M-0001\nStatus: ACTIVE'), findsOneWidget);
-    await t.tap(find.text('Sign out'));
+    expect(find.text('Amina Test'), findsOneWidget);
+    expect(find.text('Main branch'), findsOneWidget);
+    await t.scrollUntilVisible(find.widgetWithText(OutlinedButton, 'Sign out'), 200);
+    await t.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
     await t.pumpAndSettle();
     expect(c.read(authControllerProvider), isA<SignedOut>());
     expect(find.text('You have signed out.'), findsOneWidget);
@@ -208,9 +212,7 @@ void main() {
     server.accessToken = 'dead';
     await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await t.pumpAndSettle();
-    await t.tap(find.text('My devices'));
-    await t.pumpAndSettle();
-    expect(c.read(authControllerProvider), isA<SignedOut>());
+        expect(c.read(authControllerProvider), isA<SignedOut>());
     expect((c.read(authControllerProvider) as SignedOut).reason, SignedOutReason.sessionExpired);
     expect(find.text('Your session has ended. Please sign in again.'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
@@ -249,6 +251,7 @@ void main() {
     await signInThroughScreen(t);
     await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('My devices'), 200);
     await t.tap(find.text('My devices'));
     await t.pumpAndSettle();
     expect(find.text('This phone'), findsOneWidget);

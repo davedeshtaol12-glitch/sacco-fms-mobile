@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../branding/branding.dart';
+import '../format/date_format.dart';
 
 enum AppEnvironment { development, staging, production }
 
@@ -17,18 +18,44 @@ class ConfigException implements Exception {
 /// One installation of the app: which SACCO's own API it talks to and how it looks. Every
 /// SACCO supplies its own file (see assets/config/installation.example.json); nothing here
 /// points at a company server, and no provider branding is built in.
+/// The modules a SACCO shows its members in this installation. A module that is switched off has no
+/// tab, no entry point and no calls; the API enforces its own switches independently.
+class Features {
+  const Features({this.savings = true, this.loans = true, this.shares = true, this.notifications = true, this.profileUpdates = true});
+  final bool savings, loans, shares, notifications, profileUpdates;
+  factory Features.fromJson(Object? j) {
+    if (j == null) return const Features();
+    if (j is! Map<String, dynamic>) throw ConfigException('features must be an object');
+    bool b(String k) {
+      final v = j[k];
+      if (v == null) return true;
+      if (v is! bool) throw ConfigException('features.$k must be true or false');
+      return v;
+    }
+    return Features(savings: b('savings'), loans: b('loans'), shares: b('shares'), notifications: b('notifications'), profileUpdates: b('profileUpdates'));
+  }
+}
+
 class AppConfig {
   AppConfig({
     required this.environment,
     required this.apiBaseUrl,
     required this.tenantCode,
     required this.branding,
+    this.features = const Features(),
+    this.calendar = CalendarSystem.gregorian,
+    this.defaultLocale = 'en',
   });
 
   final AppEnvironment environment;
   final Uri apiBaseUrl;
   final String tenantCode;
   final Branding branding;
+  final Features features;
+  final CalendarSystem calendar;
+
+  /// The language used when the phone's language is not one the app has (today: en).
+  final String defaultLocale;
 
   bool get isDevelopment => environment == AppEnvironment.development;
 
@@ -64,7 +91,19 @@ class AppConfig {
     if (!RegExp(r'^[A-Za-z0-9_-]{2,40}$').hasMatch(tenant)) throw ConfigException('tenantCode is missing or not valid');
     final b = json['branding'];
     if (b is! Map<String, dynamic>) throw ConfigException('branding is required');
-    return AppConfig(environment: env, apiBaseUrl: uri, tenantCode: tenant, branding: Branding.fromJson(b));
+    final cal = (json['calendar'] as String?)?.trim().toLowerCase() ?? 'gregorian';
+    if (cal != 'gregorian' && cal != 'ethiopian') throw ConfigException('calendar must be gregorian or ethiopian');
+    final loc = (json['defaultLocale'] as String?)?.trim() ?? 'en';
+    if (!RegExp(r'^[a-z]{2,3}$').hasMatch(loc)) throw ConfigException('defaultLocale is not valid');
+    return AppConfig(
+      environment: env,
+      apiBaseUrl: uri,
+      tenantCode: tenant,
+      branding: Branding.fromJson(b),
+      features: Features.fromJson(json['features']),
+      calendar: cal == 'ethiopian' ? CalendarSystem.ethiopian : CalendarSystem.gregorian,
+      defaultLocale: loc,
+    );
   }
 
   /// Loads the installation file assets/config/NAME.json. The installation is chosen at build time with

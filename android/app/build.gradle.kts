@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val releaseKeyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -29,12 +36,36 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // A SACCO signs its own releases with its own keystore described in android/key.properties
+        // (git-ignored): storeFile, storePassword, keyAlias, keyPassword.
+        if (releaseKeyProps.isNotEmpty()) {
+            create("release") {
+                keyAlias = releaseKeyProps.getProperty("keyAlias")
+                keyPassword = releaseKeyProps.getProperty("keyPassword")
+                storeFile = rootProject.file(releaseKeyProps.getProperty("storeFile"))
+                storePassword = releaseKeyProps.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseKeyProps.isNotEmpty()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
+    }
+}
+
+// Release-signing guard: a distributable (release APK or bundle) is never signed with the debug key.
+// Without android/key.properties the build stops, unless the developer states explicitly, for a
+// local test build only, SACCO_ALLOW_DEBUG_SIGNING=true (the result must never be distributed).
+gradle.taskGraph.whenReady {
+    val releasing = allTasks.any { it.name == "assembleRelease" || it.name == "bundleRelease" }
+    if (releasing && releaseKeyProps.isEmpty() && System.getenv("SACCO_ALLOW_DEBUG_SIGNING") != "true") {
+        throw GradleException(
+            "Refusing to build a release signed with the debug key. Create android/key.properties for your SACCO keystore " +
+                "(storeFile, storePassword, keyAlias, keyPassword), or set SACCO_ALLOW_DEBUG_SIGNING=true for a local test build that must not be distributed."
+        )
     }
 }
 

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'finance_fixture.dart';
 import 'p256_verify.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -55,6 +56,7 @@ class FakeSacco {
   int refreshCalls = 0, loginCalls = 0, failedLogins = 0;
   bool offline = false;
   final List<String> log = [];
+  final FinanceFixture finance = FinanceFixture();
   int _n = 0;
 
   String _id() => 'x${++_n}';
@@ -139,6 +141,10 @@ class FakeSacco {
       case '/api/v1/mobile/credential/change':
         if (!authed()) return err(401, 'Unauthorized');
         return body['currentCredential'] == credential ? jsonBody(200, {'status': 'ACTIVE', 'message': 'Credential changed.'}) : err(401, 'Invalid credentials');
+    }
+    if (path.startsWith('/api/v1/mobile/') && !path.contains('/public/')) {
+      final fin = finance.handle(o);
+      if (fin != null) return authed() ? fin : err(401, 'Unauthorized');
     }
     if (path.endsWith('/report-lost') && path.startsWith('/api/v1/mobile/devices/')) {
       if (!authed()) return err(401, 'Unauthorized');

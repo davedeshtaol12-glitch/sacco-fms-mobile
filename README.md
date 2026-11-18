@@ -2,7 +2,7 @@
 
 One Flutter codebase for **members** of any SACCO that runs the SACCO FMS backend. Staff keep using the Next.js administration portal. The app talks only to the SACCO's **own** API (`docs/MOBILE_API.md` in `sacco-fms-core`); it uses no company server, SMS gateway, push service, bank or payment provider.
 
-Status: **Phase 7E-1** (foundation and secure member authentication). Savings, Loans and Shares are marked empty states until Phase 7E-2. No money can be moved from this app yet.
+Status: **Phase 7E-2** (read-only financial information on top of the Phase 7E-1 secure authentication foundation). No money can be moved from this app.
 
 ## What it does today
 - Enrolment of an existing member (member number, phone on file, one-time code, credential), sign-in, sign-out, sign out everywhere, credential change.
@@ -50,7 +50,7 @@ Rules enforced by `AppConfig` (tested): staging and production need `https`; pla
 ```bash
 flutter pub get
 flutter analyze
-flutter test                      # 49 unit and widget tests, no network needed
+flutter test                      # 89 unit and widget tests, no network needed
 ```
 Real-API integration (needs the packaged Spring Boot jar running on an isolated database with `APP_MOBILE_OTP_OUTBOX_ALLOWED=true`; the variables are listed at the top of `integration_real/real_api_test.dart`):
 ```bash
@@ -62,5 +62,37 @@ Development against a local API: start the API, then `flutter run` (the default 
 - The device key is held in secure storage and loaded into memory to sign; it is **not a non-exportable hardware key**. Signing inside the Secure Enclave or Android StrongBox needs a native plugin and physical devices to verify. The contract does not change when that is added.
 - No biometric unlock, app attestation, inactivity lock or iOS screen-capture shield yet.
 - Not executed: any Android emulator or physical-device run, and any iOS build (no tooling on this machine). The Android debug and release APKs do build.
-- Release APKs are signed with the debug key until a SACCO supplies its own keystore (`android/key.properties`, git-ignored).
-- Notifications, push, statements, transfers and loan applications are Phase 7E-2 and later.
+- A release build is refused until a SACCO supplies its own keystore (`android/key.properties`, git-ignored); see Phase 7E-2 below.
+- Transfers, loan applications and push notifications are Phase 7E-3 and later.
+
+
+---
+
+## Phase 7E-2: read-only financial information
+
+Status: **Phase 7E-2**. Members can see their money. They cannot move any: no transfer, quote, confirmation, repayment, share purchase or loan application call exists in the app (a test scans the source), and the SACCO's own switches for those stay off.
+
+### Screens
+| Area | What it shows | API |
+|---|---|---|
+| Home | greeting, total savings, loans outstanding, share capital, overdue notice, proportional bars of where the money is, quick links, five recent transactions, unread-notification bell | `GET /dashboard`, `GET /notifications/unread-count` |
+| Savings | accounts with balance, available balance and holds; account detail with server-side paging (25 a page), period filter (API) and money in/out filter, balance trend line, account statement for a chosen period | `/savings/accounts`, `/transactions`, `/statement` |
+| Loans | active and completed loans, outstanding principal, next payment, arrears, loan detail with schedule (overdue and paid marked) and repayment history | `/loans`, `/loans/{id}`, `/schedule`, `/repayments` |
+| Shares | holdings and subscribed capital, share transactions, dividends and patronage refunds (held ones marked) | `/shares`, `/shares/{id}/transactions`, `/dividends` |
+| Statements | the combined member statement for a period | `/statement` |
+| Notifications | the member's inbox, unread marks, dates, mark one or all as read, load more | `/notifications*` |
+| Profile | identity (identifiers masked by the API), branch, member since, contact details, linked accounts, the member's contact-change requests (request, withdraw; staff decide), devices, credential, sign-out | `/profile`, `/profile/update-requests` and the 7E-1 calls |
+
+### Rules the code keeps
+- **No figure is created or calculated in the app.** Amounts are read as whole cents from the API (`Money`, which has no arithmetic); balances, available balances, arrears, schedules, statements, totals and dividends are the SACCO's. Cents are used only to draw bars and the trend line (tests scan the source for arithmetic on amounts, literal balances and sample names).
+- **Identity comes from the session.** No request carries a member or tenant id (tested); another member's account, loan or share id is a plain "not found", exactly like an unknown id.
+- **Modules.** `features` in the installation file (`savings`, `loans`, `shares`, `notifications`, `profileUpdates`, default on) remove a module's tab, entry points and routes; the API enforces its own switches independently.
+- **Caching.** Financial data is held in memory only, only while a screen uses it (every provider is auto-disposed), and a data epoch advances at sign-in, sign-out, session expiry and device removal, so a member's data is gone when the session ends and can never show for the next sign-in. Nothing financial is written to the secure store, preferences or files (tested). A failed refresh keeps the last data on screen under a notice; automatic retries are off, so the member chooses to try again.
+- **Language, currency, calendar.** All text of the financial screens is in `lib/l10n/app_en.arb` (generated from `tool/gen_arb.js`; a test forbids hard-coded text there). Amounts read `ETB 12,500.50` (Amharic uses the word birr). Dates follow the installation's `calendar` (`gregorian` or `ethiopian`; the Ethiopian converter is exact and tested for every day of ten years and the leap-year cases). Adding Amharic means adding `app_am.arb`; the authentication screens of Phase 7E-1 still have English-only text.
+- **Release signing.** `android/app/build.gradle.kts` signs releases with the SACCO's own keystore from `android/key.properties` (git-ignored). Without it `assembleRelease` and `bundleRelease` stop with an explanation; only `SACCO_ALLOW_DEBUG_SIGNING=true` allows a local test build, which must never be distributed. Verified: refused without a key, built with the flag, built with a keystore.
+
+### Tests (Phase 7E-2)
+`flutter test`: 89 unit and widget tests (formatting, Ethiopian calendar, configuration, models, source guards, repository and widget flows against a fake API that serves the documented shapes, cache clearing, modules off, accessibility guidelines, large text). Real API: `integration_real/run_isolated.sh` starts the packaged jar on a throwaway V52 database, seeds synthetic members with `seed_real_data.mjs` (two savings accounts with a hold, 40 transactions, a loan with a real overdue installment, shares, 30 inbox messages) and runs 25 integration tests that compare what the app receives and displays with SQL over the journal lines and the staff API.
+
+### Not verified here
+No Android emulator or physical device was available; no iOS build was possible. The Android debug and release APKs build. See `docs` in sacco-fms-core (`continuation/IMPLEMENTATION_STATUS.md`) for the Phase 7E-3 release blockers.

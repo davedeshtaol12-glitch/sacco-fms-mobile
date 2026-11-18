@@ -42,6 +42,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       switch (await _repo.restore()) {
         case RestoreOutcome.signedIn:
+          _clearData();
           state = SignedIn(await _repo.rememberedMember());
         case RestoreOutcome.noSession:
           state = const SignedOut();
@@ -58,23 +59,35 @@ class AuthController extends Notifier<AuthState> {
   /// Throws an [ApiException] on refusal; the screen shows it.
   Future<void> signIn(String memberNumber, String credential) async {
     await _repo.login(memberNumber, credential);
+    _clearData(); // a different member must never see the previous member's data
     state = SignedIn(memberNumber.trim());
   }
 
+  void _clearData() => ref.read(dataEpochProvider.notifier).bump();
+
   Future<void> signOut() async {
     await _repo.logout();
+    _clearData();
     state = const SignedOut(SignedOutReason.loggedOut);
   }
 
   /// Called by the API client when the refresh token was refused.
   void sessionExpired() {
-    if (state is SignedIn) state = const SignedOut(SignedOutReason.sessionExpired);
+    if (state is! SignedIn) return; // already ended: nothing to clear, and no refetch loop
+    _clearData();
+    state = const SignedOut(SignedOutReason.sessionExpired);
   }
 
   /// This device was removed or reported lost: nothing about the member remains on it.
-  void deviceRemoved() => state = const SignedOut(SignedOutReason.deviceRemoved);
+  void deviceRemoved() {
+    _clearData();
+    state = const SignedOut(SignedOutReason.deviceRemoved);
+  }
 
-  void ended() => state = const SignedOut(SignedOutReason.loggedOut);
+  void ended() {
+    _clearData();
+    state = const SignedOut(SignedOutReason.loggedOut);
+  }
 }
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);

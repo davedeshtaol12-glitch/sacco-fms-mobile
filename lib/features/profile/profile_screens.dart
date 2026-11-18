@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/providers.dart';
@@ -11,56 +10,6 @@ import '../auth/data/auth_models.dart';
 import '../auth/presentation/auth_controller.dart';
 import '../auth/presentation/auth_screens.dart';
 import 'profile_providers.dart';
-
-class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
-
-  Future<bool> _confirm(BuildContext context, String title, String body, String action) async =>
-      (await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(title: Text(title), content: Text(body), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action))]),
-      )) ??
-      false;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(memberProvider);
-    return ListView(padding: Spacing.page, children: [
-      Semantics(header: true, child: Text('Profile', style: Theme.of(context).textTheme.headlineSmall)),
-      const SizedBox(height: Spacing.md),
-      me.when(
-        loading: () => const LoadingView(label: 'Loading your details'),
-        error: (e, _) => SizedBox(height: 200, child: ErrorView(error: e, onRetry: () => ref.invalidate(memberProvider))),
-        data: (m) => Card(child: ListTile(leading: const Icon(Icons.badge_outlined), title: Text(m.name), subtitle: Text('Member ${m.memberNumber}\nStatus: ${m.enrollmentStatus}'), isThreeLine: true)),
-      ),
-      const SizedBox(height: Spacing.md),
-      Card(
-        child: Column(children: [
-          ListTile(leading: const Icon(Icons.phone_android), title: const Text('My devices'), subtitle: const Text('See, remove or report a lost phone'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/devices')),
-          const Divider(height: 1),
-          ListTile(leading: const Icon(Icons.password), title: const Text('Change credential'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/credential')),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.devices_other),
-            title: const Text('Sign out everywhere'),
-            subtitle: const Text('Ends every session on every phone'),
-            onTap: () async {
-              if (!await _confirm(context, 'Sign out everywhere?', 'Every phone signed in to your account will be signed out.', 'Sign out everywhere')) return;
-              try {
-                await ref.read(authRepositoryProvider).logoutEverywhere();
-                ref.read(authControllerProvider.notifier).ended();
-              } on ApiException catch (e) {
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
-              }
-            },
-          ),
-        ]),
-      ),
-      const SizedBox(height: Spacing.lg),
-      OutlinedButton.icon(icon: const Icon(Icons.logout), label: const Text('Sign out'), onPressed: () => ref.read(authControllerProvider.notifier).signOut()),
-    ]);
-  }
-}
 
 class DevicesScreen extends ConsumerWidget {
   const DevicesScreen({super.key});

@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../core/network/api_exception.dart';
+import '../../core/ui/theme.dart';
+import '../../core/ui/widgets.dart';
+import '../auth/presentation/auth_controller.dart';
+import '../finance/data/finance_models.dart';
+import '../finance/data/finance_providers.dart';
+import '../finance/ui/finance_widgets.dart';
+
+String updateFieldLabel(dynamic l, String f) => switch (f) { 'PHONE' => l.fieldPhone, 'EMAIL' => l.fieldEmail, 'ADDRESS' => l.fieldAddress, _ => f };
+String updateStatusLabel(dynamic l, String s) => switch (s) { 'PENDING' => l.requestPending, 'APPROVED' => l.requestApproved, 'REJECTED' => l.requestRejected, 'CANCELLED' => l.requestCancelled, _ => s };
+
+/// Member information from `GET /profile`: identity (identifiers masked by the API), branch, contact
+/// details, linked accounts and the member's own contact-change requests, which staff decide.
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  Future<bool> _confirm(BuildContext context, String title, String body, String action) async {
+    final l = tr(context);
+    return (await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(title: Text(title), content: Text(body), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action))]),
+        )) ??
+        false;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = tr(context), f = ref.formats(context), t = Theme.of(context), feat = ref.watch(appConfigProvider).features;
+    final value = ref.watch(financeProfileProvider);
+    return AsyncBody<MemberProfile>(
+      value: value,
+      onRetry: () => ref.invalidate(financeProfileProvider),
+      builder: (context, p) => RefreshIndicator(
+        onRefresh: () async => ref.refresh(financeProfileProvider.future),
+        child: ListView(padding: Spacing.page, physics: const AlwaysScrollableScrollPhysics(), children: [
+          Semantics(header: true, child: Text(l.navProfile, style: t.textTheme.headlineSmall)),
+          const SizedBox(height: Spacing.md),
+          Card(
+            child: Column(children: [
+              ListTile(leading: const Icon(Icons.badge_outlined), title: Text(p.fullName), subtitle: Text(l.memberNumberLine(p.memberNumber))),
+              if (p.branchName != null) ListTile(leading: const Icon(Icons.apartment_outlined), title: Text(l.branch), subtitle: Text(p.branchName!)),
+              if (p.joinedOn != null) ListTile(leading: const Icon(Icons.event_outlined), title: Text(l.memberSince), subtitle: Text(f.dates.date(p.joinedOn!))),
+              if (p.maskedNationalId != null) ListTile(leading: const Icon(Icons.fingerprint), title: Text(l.nationalId), subtitle: Text(p.maskedNationalId!)),
+              ListTile(leading: const Icon(Icons.verified_user_outlined), title: Text(l.membershipStatus), subtitle: Text(p.status)),
+            ]),
+          ),
+          SectionHeader(l.contactDetails),
+          Card(
+            child: Column(children: [
+              _ContactRow(icon: Icons.phone_outlined, label: l.fieldPhone, value: p.maskedPhone, field: 'PHONE', canRequest: feat.profileUpdates && !p.pendingUpdates.any((u) => u.field == 'PHONE')),
+              _ContactRow(icon: Icons.email_outlined, label: l.fieldEmail, value: p.email, field: 'EMAIL', canRequest: feat.profileUpdates && !p.pendingUpdates.any((u) => u.field == 'EMAIL')),
+              _ContactRow(icon: Icons.home_outlined, label: l.fieldAddress, value: p.address, field: 'ADDRESS', canRequest: feat.profileUpdates && !p.pendingUpdates.any((u) => u.field == 'ADDRESS')),
+            ]),
+          ),
+          if (p.pendingUpdates.isNotEmpty) ...[
+            SectionHeader(l.pendingRequests),
+            for (final u in p.pendingUpdates)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.hourglass_top),
+                  title: Text('${updateFieldLabel(l, u.field)} → ${u.proposedValue}'),
+                  subtitle: Text(l.waitingForSacco),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      try {
+                        await ref.read(financeRepositoryProvider).cancelUpdate(u.id);
+                        ref.invalidate(financeProfileProvider);
+                      } on ApiException catch (e) {
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
+                      }
+                    },
+                    child: Text(l.withdraw),
+                  ),
+                ),
+              ),
+          ],
+          SectionHeader(l.linkedAccounts),
+          if (p.linkedAccounts.isEmpty)
+            Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(l.noLinkedAccounts)))
+          else
+            Card(child: Column(children: [for (final a in p.linkedAccounts) ListTile(leading: const Icon(Icons.link), title: Text(a.alias ?? a.accountNumber), subtitle: a.alias == null ? null : Text(a.accountNumber))])),
+          SectionHeader(l.security),
+          Card(
+            child: Column(children: [
+              ListTile(leading: const Icon(Icons.phone_android), title: Text(l.myDevices), subtitle: Text(l.myDevicesHint), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/devices')),
+              const Divider(height: 1),
+              ListTile(leading: const Icon(Icons.password), title: Text(l.changeCredential), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile/credential')),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.devices_other),
+                title: Text(l.signOutEverywhere),
+                subtitle: Text(l.signOutEverywhereHint),
+                onTap: () async {
+                  if (!await _confirm(context, l.signOutEverywhereQuestion, l.signOutEverywhereBody, l.signOutEverywhere)) return;
+                  try {
+                    await ref.read(authRepositoryProvider).logoutEverywhere();
+                    ref.read(authControllerProvider.notifier).ended();
+                  } on ApiException catch (e) {
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
+                  }
+                },
+              ),
+            ]),
+          ),
+          const SizedBox(height: Spacing.lg),
+          OutlinedButton.icon(icon: const Icon(Icons.logout), label: Text(l.signOut), onPressed: () => ref.read(authControllerProvider.notifier).signOut()),
+        ]),
+      ),
+    );
+  }
+}
+
+class _ContactRow extends ConsumerWidget {
+  const _ContactRow({required this.icon, required this.label, required this.value, required this.field, required this.canRequest});
+  final IconData icon;
+  final String label, field;
+  final String? value;
+  final bool canRequest;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = tr(context);
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      subtitle: Text(value == null || value!.isEmpty ? l.notProvided : value!),
+      trailing: canRequest ? TextButton(onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (c) => UpdateRequestSheet(field: field)), child: Text(l.requestChange)) : null,
+    );
+  }
+}
+
+/// Asks the SACCO to change a contact detail. The member record does not change until staff approve.
+class UpdateRequestSheet extends ConsumerStatefulWidget {
+  const UpdateRequestSheet({super.key, required this.field});
+  final String field;
+  @override
+  ConsumerState<UpdateRequestSheet> createState() => _SheetState();
+}
+
+class _SheetState extends ConsumerState<UpdateRequestSheet> {
+  final _form = GlobalKey<FormState>();
+  final _value = TextEditingController(), _reason = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _value.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  String? _validate(String? v) {
+    final l = tr(context), s = (v ?? '').trim();
+    if (s.isEmpty) return l.valueRequired;
+    if (widget.field == 'EMAIL' && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return l.emailInvalid;
+    if (widget.field == 'PHONE' && !RegExp(r'^\+?[0-9 ()-]{7,20}$').hasMatch(s)) return l.phoneInvalid;
+    return null;
+  }
+
+  Future<void> _send() async {
+    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(financeRepositoryProvider).requestUpdate(widget.field, _value.text.trim(), reason: _reason.text.trim());
+      ref.invalidate(financeProfileProvider);
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context).requestSent)));
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = FailureText.of(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = tr(context);
+    final label = updateFieldLabel(l, widget.field);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+      child: Form(
+        key: _form,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.requestChangeTitle(label), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(l.requestChangeHint, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: Spacing.md),
+          if (_error != null) ...[InlineBanner(message: _error!), const SizedBox(height: Spacing.md)],
+          TextFormField(
+            controller: _value,
+            keyboardType: widget.field == 'PHONE' ? TextInputType.phone : widget.field == 'EMAIL' ? TextInputType.emailAddress : TextInputType.streetAddress,
+            decoration: InputDecoration(labelText: l.newValue(label)),
+            validator: _validate,
+          ),
+          const SizedBox(height: Spacing.md),
+          TextFormField(controller: _reason, maxLength: 200, decoration: InputDecoration(labelText: l.reasonOptional)),
+          const SizedBox(height: Spacing.sm),
+          BusyButton(label: l.sendRequest, busy: _busy, onPressed: _send),
+        ]),
+      ),
+    );
+  }
+}

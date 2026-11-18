@@ -10,5 +10,14 @@
     "logoAsset": null,
     "supportPhone": "+000000000",
     "supportEmail": "support@your-sacco.example"
-  }
+  },
+  "features": {
+    "savings": true,
+    "loans": true,
+    "shares": true,
+    "notifications": true,
+    "profileUpdates": true
+  },
+  "calendar": "gregorian",
+  "defaultLocale": "en"
 }

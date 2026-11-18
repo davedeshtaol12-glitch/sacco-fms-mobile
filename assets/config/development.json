@@ -7,5 +7,14 @@
     "shortName": "DEMO",
     "primaryColor": "#0B6E4F",
     "secondaryColor": "#F2A900"
-  }
+  },
+  "features": {
+    "savings": true,
+    "loans": true,
+    "shares": true,
+    "notifications": true,
+    "profileUpdates": true
+  },
+  "calendar": "gregorian",
+  "defaultLocale": "en"
 }

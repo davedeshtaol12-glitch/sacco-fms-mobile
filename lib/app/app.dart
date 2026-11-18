@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 import '../core/ui/theme.dart';
+import '../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
 import '../features/auth/presentation/auth_controller.dart';
@@ -29,6 +32,15 @@ class _SaccoAppState extends ConsumerState<SaccoApp> {
       theme: AppTheme.build(b),
       darkTheme: AppTheme.build(b, brightness: Brightness.dark),
       routerConfig: ref.watch(routerProvider),
+      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      supportedLocales: AppLocalizations.supportedLocales,
+      // The phone's language when the app has it, otherwise the SACCO's default (today: English).
+      localeResolutionCallback: (device, supported) {
+        for (final s in supported) {
+          if (device != null && s.languageCode == device.languageCode) return s;
+        }
+        return Locale(ref.read(appConfigProvider).defaultLocale);
+      },
     );
   }
 }

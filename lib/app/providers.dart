@@ -9,6 +9,10 @@ import '../core/security/session_store.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 
+/// Riverpod 3 retries failed providers on its own with a growing delay. Financial screens do not: a
+/// failure is shown with a Try again button (or the last data under a notice), so the member decides.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 /// Overridden in main() with the loaded installation configuration.
 final appConfigProvider = Provider<AppConfig>((ref) => throw StateError('appConfigProvider must be overridden'));
 
@@ -32,3 +36,14 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(
       tenantCode: ref.watch(appConfigProvider).tenantCode,
       platform: platformName(),
     ));
+
+/// Bumped whenever the signed-in member changes or the session ends (sign-in, sign-out, expiry, device
+/// removal). Every financial provider watches it, so cached financial data of one member can never
+/// be shown to the next sign-in and is dropped when the session ends.
+class DataEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+  void bump() => state++;
+}
+
+final dataEpochProvider = NotifierProvider<DataEpoch, int>(DataEpoch.new);
