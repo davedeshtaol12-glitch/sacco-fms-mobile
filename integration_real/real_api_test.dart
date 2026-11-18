@@ -37,8 +37,8 @@ class Phone {
   Phone({String prefix = 'android'}) {
     sessions = SessionStore(store);
     keys = DeviceKeyStore(store, platformPrefix: prefix);
-    this.api = ApiClient(baseUrl: apiUrl, sessions: sessions, onSessionExpired: () => expired++);
-    repo = AuthRepository(api: this.api, keys: keys, sessions: sessions, tenantCode: tenant, platform: 'ANDROID');
+    api = ApiClient(baseUrl: apiUrl, sessions: sessions, onSessionExpired: () => expired++);
+    repo = AuthRepository(api: api, keys: keys, sessions: sessions, tenantCode: tenant, platform: 'ANDROID');
   }
   final MemorySecureStore store = MemorySecureStore();
   late final SessionStore sessions;
