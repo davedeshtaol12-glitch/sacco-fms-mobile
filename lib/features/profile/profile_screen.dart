@@ -226,13 +226,15 @@ class _KeyProtectionTile extends ConsumerWidget {
     final l = tr(context);
     final current = ref.watch(devicesProvider).value?.where((d) => d.current).firstOrNull;
     if (current == null) return ListTile(leading: const Icon(Icons.shield_outlined), title: Text(l.keyProtection));
-    final hw = current.isHardwareProtected;
-    final canUpgrade = !hw && (ref.watch(upgradeNeededProvider).value ?? false);
+    // What the app reports about its own key is shown as a claim; "protected by secure hardware" is said only when the SACCO's server verified it.
+    final verified = current.isServerVerified;
+    final claimsHardware = current.isHardwareProtected;
+    final canUpgrade = !verified && !claimsHardware && (ref.watch(upgradeNeededProvider).value ?? false);
     return ListTile(
-      leading: Icon(hw ? Icons.verified_user : Icons.shield_outlined, color: hw ? null : Theme.of(context).colorScheme.error),
+      leading: Icon(verified ? Icons.verified_user : Icons.shield_outlined, color: verified ? null : Theme.of(context).colorScheme.error),
       title: Text(l.keyProtection),
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text([keyLevelLabel(l, current.keySecurityLevel), hw ? l.keyProtectionHardwareOk : l.keyProtectionSoftwareWarning, if (current.keySecuritySource == 'CLIENT_ASSERTED') l.keyAssertedNote].join('\n')),
+        Text([keyLevelLabel(l, current.keySecurityLevel), verified ? l.keyProtectionHardwareOk : claimsHardware ? l.keyProtectionNotVerified : l.keyProtectionSoftwareWarning, if (!verified && current.keySecuritySource == 'CLIENT_ASSERTED') l.keyAssertedNote].join('\n')),
         if (canUpgrade) Padding(padding: const EdgeInsets.only(top: 8), child: FilledButton.tonal(onPressed: () => context.push('/profile/upgrade-key'), child: Text(l.upgradeKey))),
       ]),
       isThreeLine: true,

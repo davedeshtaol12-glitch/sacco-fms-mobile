@@ -608,11 +608,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyProtectionHardwareOk =>
-      'This phone\'s key is protected by secure hardware.';
+      'Your SACCO verified that this phone\'s key is protected by secure hardware.';
+
+  @override
+  String get keyProtectionNotVerified =>
+      'This phone reports a hardware key, but your SACCO has not verified it, so money transfers are not allowed from this phone. Remove this phone from your devices and register it again to verify it.';
 
   @override
   String get keyAssertedNote =>
-      'Reported by the app; your SACCO cannot yet verify it.';
+      'Reported by the app, not verified by your SACCO.';
 
   @override
   String get upgradeKey => 'Protect this phone with secure hardware';

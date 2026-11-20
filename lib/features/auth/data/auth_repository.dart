@@ -31,9 +31,9 @@ class AuthRepository {
   final String platform;
   final String deviceLabel;
 
-  Future<Map<String, dynamic>> _device(String registrationNonce, {DeviceSigner? signer}) async {
+  Future<Map<String, dynamic>> _device(String registrationNonce, {DeviceSigner? signer, String? attestationChallenge}) async {
     final s = signer ?? keys;
-    final id = await s.identity();
+    final id = await s.identityWithAttestation(attestationChallenge);
     return {
       'deviceId': id.deviceId,
       'name': deviceLabel,
@@ -41,6 +41,7 @@ class AuthRepository {
       'keyAlgorithm': DeviceIdentity.algorithm,
       'publicKey': id.publicKeyBase64,
       'keySecurityLevel': id.securityLevel,
+      if (id.attestationChain != null) 'attestationChain': id.attestationChain,
       'proof': await s.sign(SignedMessages.register(id.deviceId, registrationNonce)),
     };
   }
@@ -61,15 +62,24 @@ class AuthRepository {
     return FlowToken.fromJson(await api.post(path, {'challengeId': challengeId, 'code': code.trim()}) as Map<String, dynamic>);
   }
 
-  Future<EnrolmentStatus> completeEnrol(FlowToken flow, String credential) async =>
-      EnrolmentStatus.fromJson(await api.post(Endpoints.enrollComplete, {'flowToken': flow.flowToken, 'credential': credential, 'device': await _device(flow.registrationNonce)}) as Map<String, dynamic>);
+  Future<EnrolmentStatus> completeEnrol(FlowToken flow, String credential) async {
+    final r = EnrolmentStatus.fromJson(await api.post(Endpoints.enrollComplete, {'flowToken': flow.flowToken, 'credential': credential, 'device': await _device(flow.registrationNonce, attestationChallenge: flow.attestationChallenge)}) as Map<String, dynamic>);
+    await keys.markRegistered();
+    return r;
+  }
 
-  Future<EnrolmentStatus> completeRecovery(FlowToken flow, String newCredential) async =>
-      EnrolmentStatus.fromJson(await api.post(Endpoints.recoveryComplete, {'flowToken': flow.flowToken, 'newCredential': newCredential, 'device': await _device(flow.registrationNonce)}) as Map<String, dynamic>);
+  Future<EnrolmentStatus> completeRecovery(FlowToken flow, String newCredential) async {
+    final r = EnrolmentStatus.fromJson(await api.post(Endpoints.recoveryComplete, {'flowToken': flow.flowToken, 'newCredential': newCredential, 'device': await _device(flow.registrationNonce, attestationChallenge: flow.attestationChallenge)}) as Map<String, dynamic>);
+    await keys.markRegistered();
+    return r;
+  }
 
   /// Registers a device with the SACCO; [signer] registers another key than the active one (the hardware upgrade).
-  Future<EnrolmentStatus> completeNewDevice(FlowToken flow, {DeviceSigner? signer}) async =>
-      EnrolmentStatus.fromJson(await api.post(Endpoints.deviceComplete, {'flowToken': flow.flowToken, 'device': await _device(flow.registrationNonce, signer: signer)}) as Map<String, dynamic>);
+  Future<EnrolmentStatus> completeNewDevice(FlowToken flow, {DeviceSigner? signer}) async {
+    final r = EnrolmentStatus.fromJson(await api.post(Endpoints.deviceComplete, {'flowToken': flow.flowToken, 'device': await _device(flow.registrationNonce, signer: signer, attestationChallenge: flow.attestationChallenge)}) as Map<String, dynamic>);
+    await (signer ?? keys).markRegistered();
+    return r;
+  }
 
   // ------------------------------------------------------------------ sign-in and session
   Future<bool> canSignIn() async => await keys.hasIdentity() && await sessions.memberNumber() != null;

@@ -10,13 +10,17 @@ class OtpChallenge {
 }
 
 class FlowToken {
-  const FlowToken({required this.flowToken, required this.registrationNonce, required this.expiresInSeconds});
+  const FlowToken({required this.flowToken, required this.registrationNonce, required this.expiresInSeconds, this.attestationChallenge});
   final String flowToken;
+
+  /// The challenge the platform must sign into the new key's attestation (single-use, issued with this flow token).
+  final String? attestationChallenge;
   final String registrationNonce;
   final int expiresInSeconds;
   factory FlowToken.fromJson(Map<String, dynamic> j) => FlowToken(
         flowToken: j['flowToken'] as String,
         registrationNonce: (j['registrationNonce'] as String?) ?? '',
+        attestationChallenge: j['attestationChallenge'] as String?,
         expiresInSeconds: (j['expiresInSeconds'] as num?)?.toInt() ?? 900,
       );
   @override
@@ -77,7 +81,7 @@ class MemberSummary {
 }
 
 class MyDevice {
-  const MyDevice({required this.id, required this.name, required this.platform, required this.keyAlgorithm, required this.keyFingerprint, required this.registeredAt, required this.lastSeenAt, required this.current, this.keySecurityLevel = 'SOFTWARE', this.keySecuritySource = 'LEGACY'});
+  const MyDevice({required this.id, required this.name, required this.platform, required this.keyAlgorithm, required this.keyFingerprint, required this.registeredAt, required this.lastSeenAt, required this.current, this.keySecurityLevel = 'SOFTWARE', this.keySecuritySource = 'LEGACY', this.attestationStatus = 'NONE', this.verifiedSecurityLevel, this.attestationExpiresAt});
   final String id;
   final String name;
   final String? platform;
@@ -87,6 +91,14 @@ class MyDevice {
   /// SOFTWARE, TEE, STRONGBOX or SECURE_ENCLAVE as the SACCO recorded it; the source says it was reported by the app (CLIENT_ASSERTED) or predates the level (LEGACY).
   final String keySecurityLevel, keySecuritySource;
   bool get isHardwareProtected => const {'TEE', 'STRONGBOX', 'SECURE_ENCLAVE'}.contains(keySecurityLevel);
+
+  /// NONE (never attested, including every phone registered before attestation), VERIFIED or REJECTED: what the SACCO's server established, as opposed to [keySecurityLevel], which is what the app reported.
+  final String attestationStatus;
+  final String? verifiedSecurityLevel;
+  final DateTime? attestationExpiresAt;
+
+  /// True only for a key whose hardware protection the server verified and whose verification has not expired. Money movement needs this.
+  bool get isServerVerified => attestationStatus == 'VERIFIED' && verifiedSecurityLevel != null && (attestationExpiresAt == null || attestationExpiresAt!.isAfter(DateTime.now()));
   final DateTime? registeredAt;
   final DateTime? lastSeenAt;
   final bool current;
@@ -98,6 +110,9 @@ class MyDevice {
         keyFingerprint: j['keyFingerprint'] as String?,
         keySecurityLevel: (j['keySecurityLevel'] as String?) ?? 'SOFTWARE',
         keySecuritySource: (j['keySecuritySource'] as String?) ?? 'LEGACY',
+        attestationStatus: (j['attestationStatus'] as String?) ?? 'NONE',
+        verifiedSecurityLevel: j['verifiedSecurityLevel'] as String?,
+        attestationExpiresAt: j['attestationExpiresAt'] == null ? null : DateTime.tryParse(j['attestationExpiresAt'] as String),
         registeredAt: j['registeredAt'] == null ? null : DateTime.tryParse(j['registeredAt'] as String),
         lastSeenAt: j['lastSeenAt'] == null ? null : DateTime.tryParse(j['lastSeenAt'] as String),
         current: j['current'] == true,

@@ -174,7 +174,7 @@ void main() {
       await t.scrollUntilVisible(find.text('Phone key protection'), 200);
       expect(find.textContaining('Hardware-backed key (StrongBox)'), findsOneWidget);
       expect(find.text('Protect this phone with secure hardware'), findsNothing);
-      expect(find.textContaining('Reported by the app; your SACCO cannot yet verify it.'), findsOneWidget);
+      expect(find.textContaining('Reported by the app, not verified by your SACCO'), findsOneWidget);
     });
 
     testWidgets('where the platform has no secure hardware no upgrade is offered, and the phone is honest about it', (t) async {
@@ -187,13 +187,27 @@ void main() {
 
     testWidgets('a fresh install on a phone with secure hardware registers a hardware key straight away and reports it', (t) async {
       final native = FakeNativePlatform(level: 'TEE');
-      final s = FakeSacco();
+      final s = FakeSacco()..verifiesAttestation = true;
       await launchSignedIn(t, s, native: native);
       expect(s.registeredLevel, 'TEE');
       await openProfile(t);
       expect(find.textContaining('Hardware-backed key (secure hardware)'), findsOneWidget);
-      expect(find.textContaining('key is protected by secure hardware'), findsOneWidget);
+      expect(find.textContaining("verified that this phone's key is protected by secure hardware"), findsOneWidget);
+      expect(s.attestationStatus, 'VERIFIED');
       expect(native.calls, contains('sign'));
+    });
+
+    testWidgets('a hardware key the server did not verify is shown as a claim, never as protected, and transfers are said to be unavailable', (t) async {
+      final native = FakeNativePlatform(level: 'TEE');
+      final s = FakeSacco(); // does not verify attestation
+      await launchSignedIn(t, s, native: native);
+      expect(s.registeredLevel, 'TEE');
+      expect(s.registeredChain, isNotNull, reason: 'the app did send the platform attestation');
+      await openProfile(t);
+      expect(find.textContaining('Hardware-backed key (secure hardware)'), findsOneWidget);
+      expect(find.textContaining('has not verified it'), findsOneWidget);
+      expect(find.textContaining('Reported by the app, not verified'), findsOneWidget);
+      expect(find.textContaining('verified that this phone'), findsNothing);
     });
   });
 }

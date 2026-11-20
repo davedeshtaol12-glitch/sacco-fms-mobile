@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the real-API integration tests against an ISOLATED API: a packaged sacco-fms-core jar on a
-# throwaway database (migrations V1..V52) with the development-only OUTBOX one-time-code adapter.
+# throwaway database (migrations V1..V54) with the development-only OUTBOX one-time-code adapter.
 # Never run it against a real installation. It creates and drops its own database and container and
 # does not touch any other database.
 #
@@ -15,7 +15,7 @@ docker exec $PG psql -U sacco -d postgres -c "DROP DATABASE IF EXISTS $DB WITH (
 MSYS_NO_PATHCONV=1 docker run -d --name $NAME --network "$NET" -p 127.0.0.1:18080:8080 -v "$JAR":/app.jar:ro \
   -e DB_URL=jdbc:postgresql://postgres:5432/$DB -e DB_USER=sacco -e DB_PASSWORD="$DBP" -e JWT_SECRET="$JW" \
   -e BOOTSTRAP_TENANT_CODE=FLUT -e BOOTSTRAP_TENANT_NAME="Flutter Check Sacco" -e BOOTSTRAP_ADMIN_EMAIL=admin@flut.local -e BOOTSTRAP_ADMIN_PASSWORD="$ADMIN_PASS" \
-  -e APP_MOBILE_OTP_OUTBOX_ALLOWED=true -e EOD_SCHEDULER_ENABLED=false maven:3.9.11-eclipse-temurin-21 java -jar /app.jar >/dev/null
+  -e APP_MOBILE_OTP_OUTBOX_ALLOWED=true -e APP_MOBILE_ALLOW_UNVERIFIED_KEYS=true -e EOD_SCHEDULER_ENABLED=false maven:3.9.11-eclipse-temurin-21 java -jar /app.jar >/dev/null
 trap 'docker rm -f $NAME >/dev/null 2>&1; docker exec $PG psql -U sacco -d postgres -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)" >/dev/null' EXIT
 for i in $(seq 1 60); do sleep 4; curl -s http://127.0.0.1:18080/actuator/health | grep -q UP && break; done
 for i in $(seq 1 30); do [ "$(docker exec $PG psql -U sacco -d $DB -Atc "select count(*) from app_users where email='admin@flut.local'")" = "1" ] && break; sleep 2; done

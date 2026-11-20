@@ -1129,13 +1129,19 @@ abstract class AppLocalizations {
   /// No description provided for @keyProtectionHardwareOk.
   ///
   /// In en, this message translates to:
-  /// **'This phone\'s key is protected by secure hardware.'**
+  /// **'Your SACCO verified that this phone\'s key is protected by secure hardware.'**
   String get keyProtectionHardwareOk;
+
+  /// No description provided for @keyProtectionNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone reports a hardware key, but your SACCO has not verified it, so money transfers are not allowed from this phone. Remove this phone from your devices and register it again to verify it.'**
+  String get keyProtectionNotVerified;
 
   /// No description provided for @keyAssertedNote.
   ///
   /// In en, this message translates to:
-  /// **'Reported by the app; your SACCO cannot yet verify it.'**
+  /// **'Reported by the app, not verified by your SACCO.'**
   String get keyAssertedNote;
 
   /// No description provided for @upgradeKey.

@@ -9,7 +9,7 @@ import 'secure_store.dart';
 /// The identity this installation presents to the SACCO's API: a label (device id) and the
 /// public half of a P-256 key. The private half never leaves [DeviceKeyStore].
 class DeviceIdentity {
-  const DeviceIdentity({required this.deviceId, required this.publicKeyBase64, this.securityLevel = 'SOFTWARE'});
+  const DeviceIdentity({required this.deviceId, required this.publicKeyBase64, this.securityLevel = 'SOFTWARE', this.attestationChain});
   final String deviceId;
   final String publicKeyBase64;
 
@@ -17,6 +17,9 @@ class DeviceIdentity {
   /// Keystore in the trusted execution environment), STRONGBOX (Android StrongBox secure element) or
   /// SECURE_ENCLAVE (iOS). Money movement needs one of the last three.
   final String securityLevel;
+
+  /// The Android Key Attestation certificate chain of this key (leaf first, base64 DER), when the platform produced one for the SACCO's challenge. The app does not interpret it; the SACCO's server verifies it.
+  final List<String>? attestationChain;
   bool get isHardwareProtected => const {'TEE', 'STRONGBOX', 'SECURE_ENCLAVE'}.contains(securityLevel);
 
   /// The only algorithm this app registers (ECDSA, P-256, SHA-256). The backend also accepts
@@ -39,12 +42,23 @@ class DeviceIdentity {
 /// installations created before Phase 7E-3A (and where the platform offers no secure hardware).
 abstract class DeviceSigner {
   Future<DeviceIdentity> identity();
+
+  /// The identity for registering with the SACCO. With a [challenge] from the server a hardware key is created for it and its attestation chain is included (only a key that was never registered can be created that way).
+  Future<DeviceIdentity> identityWithAttestation(String? challenge);
+
+  /// Called when the SACCO accepted this key's registration: from then on it is never replaced.
+  Future<void> markRegistered();
   Future<bool> hasIdentity();
   Future<String> sign(String message);
   Future<void> wipe();
 }
 
 class DeviceKeyStore implements DeviceSigner {
+  @override
+  Future<DeviceIdentity> identityWithAttestation(String? challenge) => identity();
+  @override
+  Future<void> markRegistered() async {}
+
   DeviceKeyStore(this._store, {String platformPrefix = 'device', Random? random})
       : _prefix = platformPrefix,
         _random = random ?? Random.secure();

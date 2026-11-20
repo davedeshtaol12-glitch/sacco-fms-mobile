@@ -19,6 +19,9 @@ class FakeNativePlatform {
   int signCalls = 0, generateCalls = 0;
   final List<String> calls = [];
 
+  /// The attestation challenge each key was generated with (what the real Keystore signs into the key's certificate chain).
+  final Map<String, String> challenges = {};
+
   static final ECDomainParameters _curve = ECDomainParameters('secp256r1');
 
   void install({MethodChannel? channel}) {
@@ -67,7 +70,13 @@ class FakeNativePlatform {
         return alias != null && _keys.containsKey(alias) ? _describe(alias) : null;
       case 'generate':
         if (!available) throw PlatformException(code: 'KEY_ERROR', message: 'no secure hardware');
+        final args = c.arguments as Map;
+        if (args['replace'] == true) {
+          _keys.remove(alias);
+          challenges.remove(alias);
+        }
         if (!_keys.containsKey(alias)) {
+          if (args['challenge'] != null) challenges[alias!] = utf8.decode(args['challenge'] as Uint8List);
           generateCalls++;
           final gen = ECKeyGenerator()..init(ParametersWithRandom(ECKeyGeneratorParameters(_curve), FortunaRandom()..seed(KeyParameter(Uint8List.fromList(List.generate(32, (i) => (i * 37 + generateCalls * 11 + DateTime.now().microsecondsSinceEpoch) & 255))))));
           final pair = gen.generateKeyPair();
@@ -75,6 +84,10 @@ class FakeNativePlatform {
           _keys[alias!] = (d: pair.privateKey.d!, x: pub.Q!.x!.toBigInteger()!, y: pub.Q!.y!.toBigInteger()!);
         }
         return _describe(alias!);
+      case 'attestation':
+        // A stand-in chain: its leaf names the challenge the key was generated with. A key generated without a challenge has no attestation chain.
+        if (!_keys.containsKey(alias) || !challenges.containsKey(alias)) return null;
+        return ['fake-leaf|$alias|${challenges[alias]}', 'fake-intermediate', 'fake-root'];
       case 'sign':
         final k = _keys[alias];
         if (k == null) throw PlatformException(code: 'NO_KEY');

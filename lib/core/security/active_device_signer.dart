@@ -47,6 +47,10 @@ class ActiveDeviceSigner implements DeviceSigner {
   @override
   Future<DeviceIdentity> identity() async => (await _active()).identity();
   @override
+  Future<DeviceIdentity> identityWithAttestation(String? challenge) async => (await _active()).identityWithAttestation(challenge);
+  @override
+  Future<void> markRegistered() async => (await _active()).markRegistered();
+  @override
   Future<bool> hasIdentity() async => (await _active()).hasIdentity();
   @override
   Future<String> sign(String message) async => (await _active()).sign(message);

@@ -38,7 +38,7 @@ class NativeDeviceKeyStore implements NativeKeys {
         _random = random ?? Random.secure();
 
   static const channelName = 'org.saccofms.sacco_fms_mobile/device_key';
-  static const _kId = 'device.native.id';
+  static const _kId = 'device.native.id', _kRegistered = 'device.native.registered';
 
   final SecureStore _store;
   final MethodChannel _channel;
@@ -81,6 +81,33 @@ class NativeDeviceKeyStore implements NativeKeys {
     return DeviceIdentity(deviceId: id, publicKeyBase64: r['publicKey'] as String, securityLevel: (r['level'] as String?) ?? 'SOFTWARE');
   }
 
+  /// Creates the key for the SACCO's attestation [challenge] (replacing a key that was never registered) and collects the platform's attestation chain for it. A key the SACCO already accepted is never replaced: it
+  /// registers without attestation (the server then keeps it unverified), and the member re-registers through the new-device flow instead. Where the platform produces no chain the identity has none.
+  @override
+  Future<DeviceIdentity> identityWithAttestation(String? challenge) async {
+    if (challenge == null || challenge.isEmpty || await _store.read(_kRegistered) != null) return identity();
+    final r = await _channel.invokeMapMethod<String, dynamic>('generate', {'alias': alias, 'preferStrongBox': true, 'challenge': Uint8List.fromList(utf8.encode(challenge)), 'replace': true});
+    if (r == null || r['publicKey'] == null) throw StateError('The platform could not create a device key');
+    var id = await _store.read(_kId);
+    if (id == null) {
+      id = _newId();
+      await _store.write(_kId, id);
+    }
+    List<String>? chain;
+    try {
+      final c = await _channel.invokeListMethod<String>('attestation', {'alias': alias});
+      if (c != null && c.length >= 2) chain = c;
+    } on PlatformException {
+      chain = null;
+    } on MissingPluginException {
+      chain = null;
+    }
+    return DeviceIdentity(deviceId: id, publicKeyBase64: r['publicKey'] as String, securityLevel: (r['level'] as String?) ?? 'SOFTWARE', attestationChain: chain);
+  }
+
+  @override
+  Future<void> markRegistered() => _store.write(_kRegistered, '1');
+
   @override
   Future<bool> hasIdentity() async {
     if (await _store.read(_kId) == null) return false;
@@ -109,5 +136,6 @@ class NativeDeviceKeyStore implements NativeKeys {
       // nothing native to remove
     }
     await _store.delete(_kId);
+    await _store.delete(_kRegistered);
   }
 }

@@ -80,12 +80,14 @@ class MainActivity : FlutterFragmentActivity() {
         return mapOf("publicKey" to android.util.Base64.encodeToString(pub.encoded, android.util.Base64.NO_WRAP), "level" to levelOf(key))
     }
 
-    private fun generate(alias: String, preferStrongBox: Boolean): Map<String, String>? {
+    private fun generate(alias: String, preferStrongBox: Boolean, challenge: ByteArray? = null): Map<String, String>? {
         fun build(strongBox: Boolean) {
             val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
                 .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
                 .setDigests(KeyProperties.DIGEST_SHA256)
                 .setUserAuthenticationRequired(false) // possession of the device key is one factor; the member's credential is the other
+                // Key attestation: the SACCO's server issues the challenge; the platform signs it into the certificate chain of this exact key.
+                .apply { if (challenge != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) setAttestationChallenge(challenge) }
                 .apply { if (strongBox && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) setIsStrongBoxBacked(true) }
                 .build()
             KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, provider).apply { initialize(spec) }.generateKeyPair()
@@ -108,7 +110,17 @@ class MainActivity : FlutterFragmentActivity() {
                 result.success(mapOf("available" to true, "level" to (d?.get("level") ?: "SOFTWARE")))
             }
             "publicKey" -> result.success(describe(alias!!))
-            "generate" -> result.success(describe(alias!!) ?: generate(alias, call.argument<Boolean>("preferStrongBox") ?: true))
+            "generate" -> {
+                val challenge = call.argument<ByteArray>("challenge")
+                // "replace" is used only for a key that was never registered with the SACCO (the app checks); an attested key must be generated with the challenge, so it cannot be an older key.
+                if (call.argument<Boolean>("replace") == true) runCatching { keyStore().deleteEntry(alias!!) }
+                result.success(describe(alias!!) ?: generate(alias, call.argument<Boolean>("preferStrongBox") ?: true, challenge))
+            }
+            "attestation" -> {
+                // The certificate chain Android issued for this key (leaf first), base64 DER. The server verifies it; the app cannot and does not interpret it.
+                val chain = keyStore().getCertificateChain(alias!!)
+                result.success(chain?.map { android.util.Base64.encodeToString(it.encoded, android.util.Base64.NO_WRAP) })
+            }
             "sign" -> {
                 val key = keyStore().getKey(alias!!, null) as? PrivateKey
                 if (key == null) {

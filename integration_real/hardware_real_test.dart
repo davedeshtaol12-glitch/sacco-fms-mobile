@@ -69,6 +69,11 @@ class SimulatedHardwareKeys implements NativeKeys {
     return DeviceIdentity(deviceId: id.deviceId, publicKeyBase64: id.publicKeyBase64, securityLevel: level);
   }
 
+  /// A simulated key has no platform attestation: it registers without a chain, so the real server keeps it unverified (this run proves exactly that).
+  @override
+  Future<DeviceIdentity> identityWithAttestation(String? challenge) => identity();
+  @override
+  Future<void> markRegistered() async {}
   @override
   Future<bool> hasIdentity() => _inner.hasIdentity();
   @override
@@ -146,9 +151,9 @@ void main() {
     }
     final gl = await admin.post('/api/v1/ledger/accounts', data: {'accountCode': '2900', 'name': 'Transfer clearing', 'accountType': 'LIABILITY'});
     ids['clearing'] = gl.data['id'] as String;
-    final s = await admin.put('/api/v1/mobile-admin/banking-settings', data: {'memberTransfersEnabled': true, 'transferClearingGlId': ids['clearing'], 'transferMinKeySecurity': 'HARDWARE', 'transferDailyLimit': '5000.00'});
+    final s = await admin.put('/api/v1/mobile-admin/banking-settings', data: {'memberTransfersEnabled': true, 'transferClearingGlId': ids['clearing'], 'transferMinKeySecurity': 'HARDWARE_CLAIMED', 'transferDailyLimit': '5000.00'});
     expect(s.statusCode, 200, reason: '${s.data}');
-    expect(s.data['transferMinKeySecurity'], 'HARDWARE');
+    expect(s.data['transferMinKeySecurity'], 'HARDWARE_CLAIMED');
     await member('HW-1', '0922000001');
     await member('HW-2', '0922000002');
     await member('HW-3', '0922000003');
@@ -296,6 +301,34 @@ void main() {
       'device': {'deviceId': 'device-after-lost-1', 'name': 'Stolen', 'platform': 'ANDROID', 'keyAlgorithm': 'ES256', 'publicKey': id.publicKeyBase64, 'proof': proof, 'keySecurityLevel': 'TEE'},
     });
     expect(r.statusCode, 409, reason: '${r.data}');
+  });
+
+  test('under the default rule a reported hardware level is not enough: the real server verifies attestation, and a simulated key has none, so money cannot move', () async {
+    await member('HW-7', '0922000007');
+    final set = await admin.put('/api/v1/mobile-admin/banking-settings', data: {'transferMinKeySecurity': 'HARDWARE'});
+    expect(set.statusCode, 200, reason: '${set.data}');
+    expect(set.data['effectiveMinKeySecurity'], 'HARDWARE');
+    try {
+      final p = Phone(hardware: true, level: 'STRONGBOX');
+      await p.enrol('HW-7', '0922000007');
+      final dev = (await p.auth.devices()).single;
+      expect(dev.keySecurityLevel, 'STRONGBOX', reason: 'the claim is recorded as a claim');
+      expect(dev.attestationStatus, 'NONE');
+      expect(dev.isServerVerified, isFalse);
+      final opts = (await p.call('GET', '/api/v1/mobile/transfers/options')).data as Map;
+      expect(opts['keyAllowed'], isFalse);
+      expect(opts['keyBlockCode'], 'KEY_NOT_ATTESTED');
+      final journals = sql('select count(*) from journal_entries');
+      await p.stepUp();
+      final q = await p.quote('att-1', ids['HW-7-A']!, ids['HW-7-B']!, '10.00');
+      expect(q.statusCode, 403);
+      expect(q.data.toString(), contains('KEY_NOT_ATTESTED'));
+      expect(sql('select count(*) from journal_entries'), journals);
+      expect((await p.call('GET', '/api/v1/mobile/dashboard')).statusCode, 200, reason: 'read-only banking continues');
+      expect(sql("select attestation_status || '/' || coalesce(verified_security_level, 'none') from mobile_devices where enrollment_id=(select id from mobile_enrollments where member_id='${ids['HW-7']}')"), 'NONE/none');
+    } finally {
+      await admin.put('/api/v1/mobile-admin/banking-settings', data: {'transferMinKeySecurity': 'HARDWARE_CLAIMED'});
+    }
   });
 }
 
