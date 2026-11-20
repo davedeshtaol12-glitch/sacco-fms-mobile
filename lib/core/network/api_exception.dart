@@ -50,6 +50,11 @@ class UnavailableFailure extends ApiException {
   const UnavailableFailure([super.message = 'Mobile banking is not available from your SACCO right now.']);
 }
 
+/// 410: the quote (transaction intent) expired before it was confirmed. Nothing was moved.
+class GoneFailure extends ApiException {
+  const GoneFailure([super.message = 'This has expired.']);
+}
+
 class ServerFailure extends ApiException {
   const ServerFailure([super.message = 'Something went wrong at your SACCO. Please try again later.']);
 }

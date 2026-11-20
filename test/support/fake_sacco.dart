@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'fake_transfers.dart';
 import 'finance_fixture.dart';
 import 'p256_verify.dart';
 import 'package:flutter/painting.dart' show Color;
@@ -66,6 +67,9 @@ class FakeSacco {
   bool offline = false;
   final List<String> log = [];
   final FinanceFixture finance = FinanceFixture();
+
+  /// The transfer endpoints (set by tests that exercise transfers).
+  FakeTransferApi? transfers;
   int _n = 0;
 
   String _id() => 'x${++_n}';
@@ -86,6 +90,10 @@ class FakeSacco {
     log.add('${o.method} $path');
     ResponseBody err(int s, String m) => jsonBody(s, {'error': m, 'code': 'X', 'status': s, 'message': m});
     bool authed() => o.headers['authorization'] == 'Bearer $accessToken' && !sessionEnded && !deviceRevoked && accessToken != null;
+    if (transfers != null) {
+      final r = await transfers!.handle(o, body, authed(), _verify, deviceId);
+      if (r != null) return r;
+    }
     switch (path) {
       case '/api/v1/mobile/public/enroll/start':
         return jsonBody(200, {'challengeId': 'c1', 'expiresInSeconds': 300});

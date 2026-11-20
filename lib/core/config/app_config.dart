@@ -21,8 +21,12 @@ class ConfigException implements Exception {
 /// The modules a SACCO shows its members in this installation. A module that is switched off has no
 /// tab, no entry point and no calls; the API enforces its own switches independently.
 class Features {
-  const Features({this.savings = true, this.loans = true, this.shares = true, this.notifications = true, this.profileUpdates = true});
+  const Features({this.savings = true, this.loans = true, this.shares = true, this.notifications = true, this.profileUpdates = true, this.transfers = false});
   final bool savings, loans, shares, notifications, profileUpdates;
+
+  /// Own-account transfers from the app. **Off unless an installation file says `"transfers": true`** (isolated test installations); a production installation leaves it out. The SACCO's API enforces its own gate
+  /// (installation switch, SACCO setting, verified device key) whatever this says; this only decides whether the app offers the screens.
+  final bool transfers;
   factory Features.fromJson(Object? j) {
     if (j == null) return const Features();
     if (j is! Map<String, dynamic>) throw ConfigException('features must be an object');
@@ -32,7 +36,7 @@ class Features {
       if (v is! bool) throw ConfigException('features.$k must be true or false');
       return v;
     }
-    return Features(savings: b('savings'), loans: b('loans'), shares: b('shares'), notifications: b('notifications'), profileUpdates: b('profileUpdates'));
+    return Features(savings: b('savings'), loans: b('loans'), shares: b('shares'), notifications: b('notifications'), profileUpdates: b('profileUpdates'), transfers: j['transfers'] == true);
   }
 }
 

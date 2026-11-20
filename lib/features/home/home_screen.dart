@@ -8,6 +8,7 @@ import '../../core/ui/widgets.dart';
 import '../finance/data/finance_models.dart';
 import '../finance/data/finance_providers.dart';
 import '../finance/ui/finance_widgets.dart';
+import '../transfers/ui/transfer_entry.dart';
 
 /// The member's dashboard. Everything on it is read from `GET /dashboard`: totals, accounts, loans,
 /// shares and recent transactions are the SACCO's figures, not calculated here.
@@ -118,6 +119,7 @@ class _Body extends ConsumerWidget {
         if (feat.savings) ActionChip(avatar: const Icon(Icons.savings_outlined, size: 18), label: Text(l.navSavings), onPressed: () => context.go('/savings')),
         if (feat.loans) ActionChip(avatar: const Icon(Icons.request_quote_outlined, size: 18), label: Text(l.navLoans), onPressed: () => context.go('/loans')),
         if (feat.shares) ActionChip(avatar: const Icon(Icons.pie_chart_outline, size: 18), label: Text(l.navShares), onPressed: () => context.go('/shares')),
+        const TransferHomeChip(),
         ActionChip(avatar: const Icon(Icons.description_outlined, size: 18), label: Text(l.statements), onPressed: () => context.push('/statements')),
       ]),
       if (feat.savings) ...[

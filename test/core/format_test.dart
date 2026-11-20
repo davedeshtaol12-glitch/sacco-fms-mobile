@@ -155,14 +155,21 @@ void main() {
 
   group('source guards for read-only financial features', () {
     final files = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart') && !f.path.contains('l10n')).toList();
-    test('no transfer, confirmation or posting calls exist in the app', () {
+    test('money-moving calls exist only in the transfer feature (Phase 7E-3B), and nowhere else in the app', () {
       for (final f in files) {
+        final p = f.path.replaceAll(r'\', '/');
         final t = f.readAsStringSync();
-        expect(t.contains('/transfers'), isFalse, reason: f.path);
-        expect(t.contains('/confirm'), isFalse, reason: f.path);
-        expect(t.contains('/quote'), isFalse, reason: f.path);
-        expect(t.contains('loan-applications'), isFalse, reason: f.path);
+        if (p.contains('lib/features/transfers/')) continue; // the transfer feature itself (its API calls are all in transfer_repository.dart, checked below)
+        expect(t.contains('mobile/transfers') || t.contains(r'$_m/transfers') || t.contains(r'$base/transfers'), isFalse, reason: '$p must not call the transfer API');
+        expect(t.contains('/confirm'), isFalse, reason: p);
+        expect(t.contains('/quote'), isFalse, reason: p);
+        expect(t.contains('loan-applications'), isFalse, reason: p);
+        // the route name '/transfers' (navigation) may appear only in the router and the transfer feature itself
+        if (t.contains("'/transfers") && !p.contains('lib/features/transfers/') && !p.endsWith('lib/app/router.dart')) fail('$p navigates to the transfer routes');
       }
+      final repo = File('lib/features/transfers/data/transfer_repository.dart').readAsStringSync();
+      expect(repo.contains(r"authedPostOnce('$_m/transfers/$intentId/confirm'"), isTrue, reason: 'the confirmation is the one call that is never repeated by the client');
+      expect(RegExp(r"authedPost\('[^']*confirm").hasMatch(repo), isFalse);
     });
     test('the only writes the finance code makes are read marks and the member\x27s own contact-change requests', () {
       final src = File('lib/features/finance/data/finance_repository.dart').readAsLinesSync().where((l) => l.contains('authedPost(') || l.contains('authedDelete('));

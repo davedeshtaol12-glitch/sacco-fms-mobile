@@ -16,9 +16,11 @@ import '../features/profile/upgrade_key_screen.dart';
 import '../features/savings/savings_screens.dart';
 import '../features/shares/shares_screens.dart';
 import '../features/shell/app_shell.dart';
+import '../features/transfers/ui/transfer_result.dart';
+import '../features/transfers/ui/transfer_screen.dart';
 import 'providers.dart';
 
-const _protectedPrefixes = ['/home', '/savings', '/loans', '/shares', '/profile', '/notifications', '/statements'];
+const _protectedPrefixes = ['/home', '/savings', '/loans', '/shares', '/profile', '/notifications', '/statements', '/transfers'];
 
 /// Where a given authentication state (and the installation's module switches) puts the member. Pure, so it is tested directly.
 String? redirectFor(AuthState auth, String location, {Features features = const Features()}) {
@@ -26,7 +28,7 @@ String? redirectFor(AuthState auth, String location, {Features features = const 
   if (auth is AuthBooting || auth is AuthBootFailed) return location == '/boot' ? null : '/boot';
   if (auth is SignedIn) {
     if (!isProtected) return '/home';
-    if ((location.startsWith('/savings') && !features.savings) || (location.startsWith('/loans') && !features.loans) || (location.startsWith('/shares') && !features.shares) || (location.startsWith('/notifications') && !features.notifications)) return '/home';
+    if ((location.startsWith('/transfers') && !(features.transfers && features.savings)) || (location.startsWith('/savings') && !features.savings) || (location.startsWith('/loans') && !features.loans) || (location.startsWith('/shares') && !features.shares) || (location.startsWith('/notifications') && !features.notifications)) return '/home';
     return null;
   }
   return isProtected || location == '/boot' ? '/welcome' : null;
@@ -77,6 +79,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/otp/done', builder: (_, s) => FlowDoneScreen(result: s.extra is EnrolmentStatus ? s.extra as EnrolmentStatus : null)),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/statements', builder: (_, _) => const MemberStatementScreen()),
+      GoRoute(path: '/transfers', builder: (_, s) => TransferScreen(fromAccountId: s.uri.queryParameters['from']), routes: [
+        GoRoute(path: 'history', builder: (_, _) => const TransferHistoryScreen(), routes: [GoRoute(path: ':id', builder: (_, s) => TransferDetailScreen(id: s.pathParameters['id']!))]),
+      ]),
       StatefulShellRoute.indexedStack(builder: (_, _, shell) => AppShell(navigationShell: shell, tabs: tabs), branches: [for (final t in tabs) branch(t)]),
     ],
   );

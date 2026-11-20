@@ -60,6 +60,9 @@ class ApiClient {
   Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body, auth: false);
   Future<dynamic> get(String path, {bool auth = true}) => _send('GET', path, auth: auth);
   Future<dynamic> authedPost(String path, [Object? body]) => _send('POST', path, body: body, auth: true);
+  /// An authenticated POST that is **never** repeated by the client: a 401 is returned as it is, without refreshing the session and sending the same body again. For calls that must not be sent twice
+  /// by the app itself (a money-moving confirmation: a retry could count a wrong credential twice, or hide an ambiguous outcome). The caller decides what to do next.
+  Future<dynamic> authedPostOnce(String path, [Object? body]) => _once('POST', path, body, true);
   Future<dynamic> authedDelete(String path) => _send('DELETE', path, auth: true);
 
   Future<dynamic> _send(String method, String path, {Object? body, required bool auth}) async {
@@ -153,6 +156,8 @@ class ApiClient {
         return NotFoundFailure(msg ?? 'Not found.');
       case 409:
         return ConflictFailure(msg ?? 'This conflicts with something already on record.');
+      case 410:
+        return GoneFailure(msg ?? 'This has expired.');
       case 429:
         return RateLimitedFailure(msg ?? 'Too many attempts. Please wait and try again.');
       case 503:

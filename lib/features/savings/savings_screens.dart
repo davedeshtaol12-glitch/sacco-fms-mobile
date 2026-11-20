@@ -7,6 +7,7 @@ import '../../core/ui/widgets.dart';
 import '../finance/data/finance_models.dart';
 import '../finance/data/finance_providers.dart';
 import '../finance/ui/finance_widgets.dart';
+import '../transfers/ui/transfer_entry.dart';
 
 /// Savings accounts of the signed-in member, from `GET /savings/accounts`.
 class SavingsScreen extends ConsumerWidget {
@@ -16,6 +17,7 @@ class SavingsScreen extends ConsumerWidget {
     final l = tr(context);
     return Column(children: [
       Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 0), child: Semantics(header: true, child: Text(l.navSavings, style: Theme.of(context).textTheme.headlineSmall)))),
+      const TransferEntryBar(),
       Expanded(
         child: AsyncBody<List<SavingsAccount>>(
           value: ref.watch(accountsProvider),
