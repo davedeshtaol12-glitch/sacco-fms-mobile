@@ -409,5 +409,329 @@
   "signOutEverywhereHint": "Ends every session on every phone",
   "signOutEverywhereQuestion": "Sign out everywhere?",
   "signOutEverywhereBody": "Every phone signed in to your account will be signed out.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "tryAgain": "Try again",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "noConnectionLabel": "No connection",
+  "errorLabel": "Error",
+  "loadingStarting": "Starting",
+  "showField": "Show {label}",
+  "@showField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "hideField": "Hide {label}",
+  "@hideField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "failNetwork": "No connection to your SACCO. Check your internet and try again.",
+  "failTls": "A secure connection to your SACCO could not be made.",
+  "failUnauthenticated": "Invalid credentials",
+  "failForbidden": "This is not allowed.",
+  "failNotFound": "Not found.",
+  "failValidation": "Please check what you entered.",
+  "failConflict": "This conflicts with something already on record.",
+  "failRateLimited": "Too many attempts. Please wait and try again.",
+  "failUnavailable": "Mobile banking is not available from your SACCO right now.",
+  "failGone": "This has expired.",
+  "failServer": "Something went wrong at your SACCO. Please try again later.",
+  "failSessionExpired": "Your session has ended. Please sign in again.",
+  "srvKeyNotAttested": "This phone's key has not been verified by your SACCO, so money cannot be moved from it. Banking views still work.",
+  "srvKeyNotHardware": "This phone's key is not protected by secure hardware, so money cannot be moved from it. Banking views still work.",
+  "srvAttestationExpired": "This phone's hardware verification has expired. Register this phone again. Banking views still work.",
+  "srvAttestationRevoked": "This phone's verification was revoked. Register this phone again or use another phone. Banking views still work.",
+  "srvAttestationRejected": "Your SACCO did not accept this phone's hardware verification, so money cannot be moved from it. Banking views still work.",
+  "srvAttestationApp": "This phone was verified for an app your SACCO no longer accepts. Register this phone again with the current app.",
+  "srvIos": "Money transfers from iPhones are not available yet. Banking views still work.",
+  "srvChargesChanged": "The charges for this transfer changed after the quote was made, so nothing was done. Get a new quote.",
+  "srvQuoteOutdated": "This quote does not state its charges, so it cannot be confirmed. Get a new quote.",
+  "srvStepUp": "The device check was not accepted. Please try again.",
+  "srvInsufficient": "The amount, with any charges, is more than the account can pay.",
+  "srvDailyLimit": "This transfer is over your daily transfer limit.",
+  "srvTransfersOff": "Transfers are not enabled.",
+  "welcomeTagline": "Member banking",
+  "signIn": "Sign in",
+  "enrolAsMember": "Enrol as a member",
+  "useThisPhoneExisting": "Use this phone for my existing account",
+  "forgotOrLost": "Forgot my credential or lost my phone",
+  "needHelp": "Need help? {contacts}",
+  "@needHelp": {
+    "placeholders": {
+      "contacts": {
+        "type": "String"
+      }
+    }
+  },
+  "noteDeviceRemoved": "This phone was removed from your account. Use your member number and phone to enrol again, or recover your account.",
+  "noteLoggedOut": "You have signed out.",
+  "memberNumber": "Member number",
+  "enterMemberNumber": "Enter your member number",
+  "credentialPinPassword": "Credential (PIN or password)",
+  "enterCredential": "Enter your credential",
+  "forgotCredential": "Forgot my credential",
+  "newPhone": "This is a new phone",
+  "signInRefused": "The member number or credential is not correct. After several wrong attempts sign-in locks for a while.",
+  "flowRecoveryTitle": "Recover my account",
+  "flowNewDeviceTitle": "Use this phone",
+  "otpIntroCredential": "Enter your member number and credential. We will send a one-time code to the phone number your SACCO has on file.",
+  "otpIntroPhone": "Enter your member number and the phone number your SACCO has on file. We will send a one-time code to that phone.",
+  "phoneNumber": "Phone number",
+  "devOtpBanner": "Development installation: one-time codes are NOT sent by SMS. They are written to the SACCO API's development outbox for testers.",
+  "sendCode": "Send code",
+  "enterCodeTitle": "Enter the code",
+  "otpSentInfo": "We sent a 6-digit code to the phone number your SACCO has on file. It works once and expires soon.",
+  "verify": "Verify",
+  "sendNewCode": "Send a new code",
+  "codeInvalid": "Enter the 6-digit code",
+  "oneTimeCode": "One-time code",
+  "credMinLength": "Use at least {n} characters (your SACCO may require more)",
+  "@credMinLength": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "credMaxLength": "Use at most 64 characters",
+  "setNewCredential": "Set a new credential",
+  "chooseCredential": "Choose your credential",
+  "credentialAdvice": "Your credential is a PIN or password you will use with this phone to sign in. Do not use your phone number, member number or a simple pattern like 12345678.",
+  "newCredential": "New credential",
+  "credentialLabel": "Credential",
+  "repeatCredential": "Repeat credential",
+  "entriesDontMatch": "The two entries do not match",
+  "resetAndAddPhone": "Reset and add this phone",
+  "finishEnrolment": "Finish enrolment",
+  "semWaitingApproval": "Waiting for approval",
+  "semDone": "Done",
+  "doneWaitingTitle": "Waiting for your SACCO",
+  "doneSetUpTitle": "You are set up",
+  "doneWaitingBody": "Your SACCO must approve this phone before you can sign in.",
+  "doneSetUpBody": "You can now sign in with your member number and credential.",
+  "back": "Back",
+  "reportLostTitle": "Report {name} lost?",
+  "@reportLostTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDeviceTitle": "Remove {name}?",
+  "@removeDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thisPhoneLower": "this phone",
+  "reportLostBody": "The phone and all its sessions end at once. We recommend you also change your credential.",
+  "removeDeviceBody": "The phone can no longer sign in to your account.",
+  "enrolAgainNote": " You will have to enrol again to use this phone.",
+  "reportLostAction": "Report lost",
+  "removeAction": "Remove",
+  "reportedLostSnack": "Reported lost. {n} session(s) ended.",
+  "@reportedLostSnack": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "changeCredentialPrecaution": " Change your credential as a precaution.",
+  "loadingDevices": "Loading devices",
+  "thisPhoneChip": "This phone",
+  "deviceAdded": "Added {date}",
+  "@deviceAdded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceLastUsed": "Last used {date}",
+  "@deviceLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceKey": "Key {fingerprint}",
+  "@deviceKey": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceKeyProtection": "Key protection: {level}",
+  "@deviceKeyProtection": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "keyProtSoftwareNoTransfers": "software (no money transfers)",
+  "levelSecureHardware": "secure hardware",
+  "levelStrongBox": "StrongBox",
+  "levelEnclave": "Secure Enclave",
+  "keyProtVerified": "{level}, verified by your SACCO",
+  "@keyProtVerified": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "keyProtClaimed": "{level}, not verified",
+  "@keyProtClaimed": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "credentialChangedDone": "Your credential was changed. Other phones were signed out.",
+  "currentCredentialWrong": "Your current credential is not correct.",
+  "currentCredential": "Current credential",
+  "enterCurrentCredential": "Enter your current credential",
+  "repeatNewCredential": "Repeat new credential",
+  "language": "Language",
+  "languageHint": "Choose the language of the app",
+  "languageSystem": "Phone language",
+  "languageEnglish": "English",
+  "languageAmharic": "አማርኛ",
+  "transferTitle": "Transfer between my accounts",
+  "transferHistory": "Transfer history",
+  "fromAccount": "From account",
+  "toAccount": "To account",
+  "amountEtb": "Amount (ETB)",
+  "referenceOptional": "Reference (optional)",
+  "reviewTransfer": "Review transfer",
+  "confirmTransfer": "Confirm transfer",
+  "changeDetails": "Change details",
+  "getNewQuote": "Get a new quote",
+  "mobileCredential": "Your mobile credential",
+  "checkStatus": "Check status",
+  "refresh": "Refresh",
+  "done": "Done",
+  "newTransferAgain": "Make another transfer",
+  "viewReceipt": "View receipt",
+  "transfersUnavailableTitle": "Transfers are not available",
+  "transfersUnavailableMessage": "Your SACCO has not switched on transfers from the app.",
+  "phoneBlockedTitle": "Transfers are not available from this phone",
+  "phoneBlockedDefault": "Your SACCO has not verified this phone's key. Banking views still work.",
+  "noEligibleAccounts": "You need at least two active savings accounts that allow this transfer.",
+  "nothingMovedYet": "Nothing has moved yet. Money moves only after you confirm.",
+  "dailyLimitLabel": "Daily transfer limit",
+  "usedTodayLabel": "Used today",
+  "remainingTodayLabel": "Remaining today",
+  "noDailyLimit": "Your SACCO has not set a daily transfer limit.",
+  "availableLabel": "Available",
+  "validUntil": "Valid until",
+  "expiredWord": "Expired",
+  "secondsLeft": "{n}s",
+  "@secondsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptNumberLabel": "Receipt number",
+  "referenceLabel": "Reference",
+  "balanceAfterTransfer": "Balance after transfer",
+  "totalDebitedLabel": "Total debited",
+  "feeLabel": "Fee",
+  "amountWord": "Amount",
+  "startedLabel": "Started",
+  "confirmedLabel": "Confirmed",
+  "postedLabel": "Posted",
+  "receiptHeading": "Receipt",
+  "transferWord": "Transfer",
+  "emptyHistoryTitle": "No transfers yet",
+  "emptyHistoryMessage": "Transfers you make between your own accounts appear here, including those waiting for approval.",
+  "reviewHeading": "Check your transfer",
+  "reviewFinalDebit": "Total debited from your account",
+  "reviewCredited": "Amount received by the destination",
+  "feeNone": "No fee for this transfer",
+  "feeBreakdownWaived": "{code} (waived)",
+  "@feeBreakdownWaived": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "continueToConfirm": "Continue to confirmation",
+  "reviewFirstHint": "Check the total that will be debited. You will enter your credential on the next step.",
+  "quoteChargesNote": "The charge is the one your SACCO's fee schedule gives now. If it changes before you confirm, the transfer is refused and you get a new quote.",
+  "quoteExpiredBanner": "This quote has expired. Nothing has moved.",
+  "phaseStepUp": "Checking this phone's key…",
+  "phaseSigning": "Signing with this phone's key…",
+  "phaseSubmitting": "Sending to your SACCO…",
+  "phaseWait": "Please wait…",
+  "problemNoSource": "Choose the account to take money from.",
+  "problemNoDestination": "Choose the account to send money to.",
+  "problemSameAccount": "Choose two different accounts.",
+  "problemBadAmount": "Enter an amount with at most two decimals, for example 250.00.",
+  "problemZeroAmount": "The amount must be more than zero.",
+  "problemSourceNotAllowed": "Money cannot be taken from this account.",
+  "problemDestinationNotAllowed": "Money cannot be sent to this account.",
+  "problemInsufficient": "The amount is more than the available balance of the account.",
+  "problemOverDailyLimit": "The amount is over what is left of your daily transfer limit.",
+  "problemReferenceTooLong": "The reference can have at most 140 characters.",
+  "statusPosted": "Transfer completed",
+  "statusPendingApproval": "Waiting for approval",
+  "statusSubmitted": "Being processed",
+  "statusFailed": "Transfer not completed",
+  "statusRejected": "Transfer rejected",
+  "statusExpired": "Transfer expired",
+  "statusReversed": "Transfer reversed",
+  "statusQuoted": "Not yet confirmed",
+  "statusUnknown": "Status unknown",
+  "bodyPosted": "Your SACCO has recorded this transfer.",
+  "bodyPendingApproval": "Your SACCO must approve this transfer first. No money has moved yet.",
+  "bodySubmitted": "Your SACCO received the transfer and is processing it. It is not confirmed as posted yet.",
+  "bodyFailed": "Your SACCO could not complete this transfer. No money has moved.",
+  "bodyRejected": "Your SACCO did not approve this transfer. No money has moved.",
+  "bodyExpired": "The transfer was not confirmed in time or was cancelled. No money has moved.",
+  "bodyReversed": "This transfer was posted and later reversed by your SACCO.",
+  "bodyQuoted": "This transfer has not been confirmed. No money has moved.",
+  "bodyUnknown": "The status is not one this app knows. Treat it as not completed and ask your SACCO.",
+  "failureInsufficient": "The available balance was not enough.",
+  "failureRestricted": "One of the accounts is frozen or restricted.",
+  "failureNotActive": "One of the accounts is not active.",
+  "failureLimit": "A limit on the account was exceeded.",
+  "failurePolicy": "The account's product rules do not allow it.",
+  "failureDaily": "The daily transfer limit was reached.",
+  "failureCharges": "The charges changed after the quote. Get a new quote.",
+  "failureQuoteOutdated": "The quote did not state its charges. Get a new quote.",
+  "rejectionApprovalExpired": "The approval request expired.",
+  "rejectionApprovalCancelled": "The approval request was cancelled.",
+  "flowQuoteMismatch": "The SACCO's answer did not match the transfer you asked for, so nothing was signed. Please try again.",
+  "flowCredentialRejected": "The confirmation was not accepted. Check your mobile credential and try again. Nothing has moved.",
+  "flowExpired": "This quote has expired. Nothing has moved. Get a new quote to continue.",
+  "flowSignFailed": "This phone could not sign with its key. Nothing has moved.",
+  "flowUnknownOutcome": "We could not confirm what happened to this transfer. Nothing will be sent again until its status is known. Check the status below.",
+  "flowStatusFailed": "The status could not be read right now. Try again in a moment. Do not start the transfer again until you have seen its status.",
+  "flowSessionEnded": "Your session ended before the outcome was known. Sign in and open Transfer history to see what happened. Do not repeat the transfer until you have checked.",
+  "flowNotSubmitted": "This transfer was not submitted and no money moved. You can confirm it again while the quote is valid.",
+  "unknownOutcomeTitle": "We are not sure this transfer went through",
+  "memberStatusActive": "Active",
+  "memberStatusSuspended": "Suspended",
+  "memberStatusExited": "Exited",
+  "memberStatusDeceased": "Deceased",
+  "memberStatusPending": "Pending",
+  "memberStatusDormant": "Dormant"
 }

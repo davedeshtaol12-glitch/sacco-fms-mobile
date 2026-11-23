@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../core/ui/widgets.dart';
 import '../data/transfer_flow.dart';
-import '../transfer_text.dart';
+import '../../../core/ui/failure_text.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Whether to offer transfers at all: the installation shows the module, the SACCO has transfers on, and the SACCO's server accepts this phone's key.
 /// Anything else (loading, an error, switched off, a phone the server has not verified) shows no entry: the screens are never offered where the server would refuse them.
@@ -23,7 +24,7 @@ final transferBlockedMessageProvider = Provider.autoDispose<String?>((ref) {
   if (!f.transfers || !f.savings) return null;
   final o = ref.watch(transferOptionsProvider).value;
   if (o == null || !o.enabled || o.keyAllowed) return null;
-  return o.keyBlockMessage ?? 'Your SACCO has not verified this phone\'s key, so transfers are not available from it.';
+  return o.keyBlockMessage ?? '';
 });
 
 /// The entry on the Savings screen: the transfer button and history, or an explanation when this phone cannot transfer.
@@ -35,14 +36,14 @@ class TransferEntryBar extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
         child: Row(children: [
-          Expanded(child: FilledButton.tonalIcon(onPressed: () => context.push('/transfers'), icon: const Icon(Icons.swap_horiz), label: const Text(TransferText.entry))),
+          Expanded(child: FilledButton.tonalIcon(onPressed: () => context.push('/transfers'), icon: const Icon(Icons.swap_horiz), label: Text(AppLocalizations.of(context).transferTitle))),
           const SizedBox(width: 8),
-          IconButton(tooltip: TransferText.history, onPressed: () => context.push('/transfers/history'), icon: const Icon(Icons.history)),
+          IconButton(tooltip: AppLocalizations.of(context).transferHistory, onPressed: () => context.push('/transfers/history'), icon: const Icon(Icons.history)),
         ]),
       );
     }
     final blocked = ref.watch(transferBlockedMessageProvider);
-    if (blocked != null) return Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: InlineBanner(message: blocked, isError: false, icon: Icons.phonelink_lock_outlined));
+    if (blocked != null) return Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: InlineBanner(message: blocked.isEmpty ? AppLocalizations.of(context).phoneBlockedDefault : (serverText(AppLocalizations.of(context), blocked) ?? blocked), isError: false, icon: Icons.phonelink_lock_outlined));
     return const SizedBox.shrink();
   }
 }
@@ -53,6 +54,6 @@ class TransferHomeChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(transferAvailableProvider)) return const SizedBox.shrink();
-    return ActionChip(avatar: const Icon(Icons.swap_horiz, size: 18), label: const Text(TransferText.entry), onPressed: () => context.push('/transfers'));
+    return ActionChip(avatar: const Icon(Icons.swap_horiz, size: 18), label: Text(AppLocalizations.of(context).transferTitle), onPressed: () => context.push('/transfers'));
   }
 }

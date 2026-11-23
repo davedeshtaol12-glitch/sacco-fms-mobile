@@ -6,23 +6,26 @@ import '../../../app/providers.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/ui/theme.dart';
 import '../../../core/ui/widgets.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
 import 'auth_controller.dart';
 import 'otp_flow_controller.dart';
 
+AppLocalizations _l(BuildContext c) => AppLocalizations.of(c);
+
 /// Shows a failure the way the member should read it. Sign-in refusals are deliberately generic
 /// (the API never says which part was wrong).
-String signInMessage(Object e) {
-  if (e is UnauthenticatedFailure) return 'The member number or credential is not correct. After several wrong attempts sign-in locks for a while.';
-  return FailureText.of(e);
+String signInMessage(AppLocalizations l, Object e) {
+  if (e is UnauthenticatedFailure) return l.signInRefused;
+  return FailureText.of(l, e);
 }
 
 mixin _Submit<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool busy = false;
   String? error;
 
-  Future<void> run(Future<void> Function() work, {String Function(Object)? message}) async {
+  Future<void> run(Future<void> Function() work, {String Function(AppLocalizations, Object)? message}) async {
     if (busy) return;
     setState(() {
       busy = true;
@@ -31,12 +34,15 @@ mixin _Submit<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     try {
       await work();
     } on ApiException catch (e) {
-      if (mounted) setState(() => error = (message ?? FailureText.of)(e));
+      if (mounted) setState(() => error = (message ?? FailureText.of)(_l(context), e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 }
+
+/// A page title row with the back control, used by every step of enrolment, sign-in and recovery.
+PreferredSizeWidget _bar(BuildContext context, String title, String backTo) => AppBar(title: Text(title), leading: BackButton(onPressed: () => context.go(backTo)));
 
 // ------------------------------------------------------------------ boot and welcome
 class BootScreen extends ConsumerWidget {
@@ -46,7 +52,7 @@ class BootScreen extends ConsumerWidget {
     final s = ref.watch(authControllerProvider);
     return Scaffold(
       body: SafeArea(
-        child: s is AuthBootFailed ? ErrorView(error: s.error, onRetry: () => ref.read(authControllerProvider.notifier).boot()) : const LoadingView(label: 'Starting'),
+        child: s is AuthBootFailed ? ErrorView(error: s.error, onRetry: () => ref.read(authControllerProvider.notifier).boot()) : LoadingView(label: _l(context).loadingStarting),
       ),
     );
   }
@@ -56,36 +62,48 @@ class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = _l(context), t = Theme.of(context), s = t.colorScheme;
     final b = ref.watch(appConfigProvider).branding;
-    final s = ref.watch(authControllerProvider);
-    final reason = s is SignedOut ? s.reason : SignedOutReason.none;
+    final auth = ref.watch(authControllerProvider);
+    final reason = auth is SignedOut ? auth.reason : SignedOutReason.none;
     final note = switch (reason) {
-      SignedOutReason.sessionExpired => 'Your session has ended. Please sign in again.',
-      SignedOutReason.deviceRemoved => 'This phone was removed from your account. Use your member number and phone to enrol again, or recover your account.',
-      SignedOutReason.loggedOut => 'You have signed out.',
+      SignedOutReason.sessionExpired => l.failSessionExpired,
+      SignedOutReason.deviceRemoved => l.noteDeviceRemoved,
+      SignedOutReason.loggedOut => l.noteLoggedOut,
       SignedOutReason.none => null,
     };
+    final contacts = [b.supportPhone, b.supportEmail].whereType<String>().join(' · ');
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: Spacing.page, children: [
-          const SizedBox(height: Spacing.xl),
-          Center(child: BrandMark(branding: b, size: 88)),
-          const SizedBox(height: Spacing.md),
-          Semantics(header: true, child: Text(b.name, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall)),
-          const SizedBox(height: Spacing.xs),
-          Text('Member banking', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: Spacing.lg),
-          if (note != null) ...[InlineBanner(message: note, isError: reason == SignedOutReason.sessionExpired), const SizedBox(height: Spacing.md)],
-          FilledButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
-          const SizedBox(height: Spacing.sm),
-          OutlinedButton(onPressed: () => context.go('/otp/start/enrol'), child: const Text('Enrol as a member')),
-          const SizedBox(height: Spacing.md),
-          TextButton(onPressed: () => context.go('/otp/start/newDevice'), child: const Text('Use this phone for my existing account')),
-          TextButton(onPressed: () => context.go('/otp/start/recovery'), child: const Text('Forgot my credential or lost my phone')),
-          if (b.supportPhone != null || b.supportEmail != null) ...[
-            const SizedBox(height: Spacing.md),
-            Text('Need help? ${[b.supportPhone, b.supportEmail].whereType<String>().join(' · ')}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-          ],
+        child: ListView(padding: EdgeInsets.zero, children: [
+          // brand header: the SACCO's own colors, name and mark
+          Container(
+            padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+            decoration: BoxDecoration(color: s.primaryContainer, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
+            child: Column(children: [
+              BrandMark(branding: b, size: 88),
+              const SizedBox(height: Spacing.md),
+              Semantics(header: true, child: Text(b.name, textAlign: TextAlign.center, style: t.textTheme.headlineSmall?.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w700))),
+              const SizedBox(height: Spacing.xs),
+              Text(l.welcomeTagline, textAlign: TextAlign.center, style: t.textTheme.bodyLarge?.copyWith(color: s.onPrimaryContainer)),
+            ]),
+          ),
+          Padding(
+            padding: Spacing.page,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (note != null) ...[InlineBanner(message: note, isError: reason == SignedOutReason.sessionExpired), const SizedBox(height: Spacing.md)],
+              FilledButton(onPressed: () => context.go('/login'), child: Text(l.signIn)),
+              const SizedBox(height: Spacing.sm),
+              OutlinedButton(onPressed: () => context.go('/otp/start/enrol'), child: Text(l.enrolAsMember)),
+              const SizedBox(height: Spacing.md),
+              TextButton(onPressed: () => context.go('/otp/start/newDevice'), child: Text(l.useThisPhoneExisting, textAlign: TextAlign.center)),
+              TextButton(onPressed: () => context.go('/otp/start/recovery'), child: Text(l.forgotOrLost, textAlign: TextAlign.center)),
+              if (contacts.isNotEmpty) ...[
+                const SizedBox(height: Spacing.md),
+                Text(l.needHelp(contacts), textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+              ],
+            ]),
+          ),
         ]),
       ),
     );
@@ -125,39 +143,42 @@ class _LoginState extends ConsumerState<LoginScreen> with _Submit<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Sign in'), leading: BackButton(onPressed: () => context.go('/welcome'))),
-        body: SafeArea(
-          child: Form(
-            key: _form,
-            child: ListView(padding: Spacing.page, children: [
-              if (error != null) ...[InlineBanner(message: error!), const SizedBox(height: Spacing.md)],
-              TextFormField(
-                controller: _member,
-                textInputAction: TextInputAction.next,
-                autocorrect: false,
-                enableSuggestions: false,
-                autofillHints: const [AutofillHints.username],
-                decoration: const InputDecoration(labelText: 'Member number'),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your member number' : null,
-              ),
-              const SizedBox(height: Spacing.md),
-              SecretField(controller: _credential, label: 'Credential (PIN or password)', textInputAction: TextInputAction.done, onSubmitted: (_) => _submit(), validator: (v) => (v ?? '').isEmpty ? 'Enter your credential' : null),
-              const SizedBox(height: Spacing.lg),
-              BusyButton(label: 'Sign in', busy: busy, onPressed: _submit),
-              const SizedBox(height: Spacing.sm),
-              TextButton(onPressed: () => context.go('/otp/start/recovery'), child: const Text('Forgot my credential')),
-              TextButton(onPressed: () => context.go('/otp/start/newDevice'), child: const Text('This is a new phone')),
-            ]),
-          ),
+  Widget build(BuildContext context) {
+    final l = _l(context);
+    return Scaffold(
+      appBar: _bar(context, l.signIn, '/welcome'),
+      body: SafeArea(
+        child: Form(
+          key: _form,
+          child: ListView(padding: Spacing.page, children: [
+            if (error != null) ...[Semantics(liveRegion: true, child: InlineBanner(message: error!)), const SizedBox(height: Spacing.md)],
+            TextFormField(
+              controller: _member,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              enableSuggestions: false,
+              autofillHints: const [AutofillHints.username],
+              decoration: InputDecoration(labelText: l.memberNumber),
+              validator: (v) => (v ?? '').trim().isEmpty ? l.enterMemberNumber : null,
+            ),
+            const SizedBox(height: Spacing.md),
+            SecretField(controller: _credential, label: l.credentialPinPassword, textInputAction: TextInputAction.done, onSubmitted: (_) => _submit(), validator: (v) => (v ?? '').isEmpty ? l.enterCredential : null),
+            const SizedBox(height: Spacing.lg),
+            BusyButton(label: l.signIn, busy: busy, onPressed: _submit),
+            const SizedBox(height: Spacing.sm),
+            TextButton(onPressed: () => context.go('/otp/start/recovery'), child: Text(l.forgotCredential)),
+            TextButton(onPressed: () => context.go('/otp/start/newDevice'), child: Text(l.newPhone)),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ one-time-code flows
 OtpFlow flowOf(String? name) => OtpFlow.values.where((f) => f.name == name).firstOrNull ?? OtpFlow.enrol;
 
-String _flowTitle(OtpFlow f) => switch (f) { OtpFlow.enrol => 'Enrol as a member', OtpFlow.recovery => 'Recover my account', OtpFlow.newDevice => 'Use this phone' };
+String _flowTitle(AppLocalizations l, OtpFlow f) => switch (f) { OtpFlow.enrol => l.enrolAsMember, OtpFlow.recovery => l.flowRecoveryTitle, OtpFlow.newDevice => l.flowNewDeviceTitle };
 
 class OtpStartScreen extends ConsumerStatefulWidget {
   const OtpStartScreen({super.key, required this.flow});
@@ -188,33 +209,34 @@ class _OtpStartState extends ConsumerState<OtpStartScreen> with _Submit<OtpStart
 
   @override
   Widget build(BuildContext context) {
+    final l = _l(context);
     final cfg = ref.watch(appConfigProvider);
     final needsCredential = widget.flow == OtpFlow.newDevice;
     return Scaffold(
-      appBar: AppBar(title: Text(_flowTitle(widget.flow)), leading: BackButton(onPressed: () => context.go('/welcome'))),
+      appBar: _bar(context, _flowTitle(l, widget.flow), '/welcome'),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(padding: Spacing.page, children: [
-            Text(needsCredential ? 'Enter your member number and credential. We will send a one-time code to the phone number your SACCO has on file.' : 'Enter your member number and the phone number your SACCO has on file. We will send a one-time code to that phone.', style: Theme.of(context).textTheme.bodyMedium),
+            Text(needsCredential ? l.otpIntroCredential : l.otpIntroPhone, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: Spacing.md),
-            if (error != null) ...[InlineBanner(message: error!), const SizedBox(height: Spacing.md)],
-            TextFormField(controller: _member, textInputAction: TextInputAction.next, autocorrect: false, decoration: const InputDecoration(labelText: 'Member number'), validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your member number' : null),
+            if (error != null) ...[Semantics(liveRegion: true, child: InlineBanner(message: error!)), const SizedBox(height: Spacing.md)],
+            TextFormField(controller: _member, textInputAction: TextInputAction.next, autocorrect: false, decoration: InputDecoration(labelText: l.memberNumber), validator: (v) => (v ?? '').trim().isEmpty ? l.enterMemberNumber : null),
             const SizedBox(height: Spacing.md),
             if (needsCredential)
-              SecretField(controller: _secret, label: 'Credential (PIN or password)', validator: (v) => (v ?? '').isEmpty ? 'Enter your credential' : null)
+              SecretField(controller: _secret, label: l.credentialPinPassword, validator: (v) => (v ?? '').isEmpty ? l.enterCredential : null)
             else
               TextFormField(
                 controller: _secret,
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumber],
-                decoration: const InputDecoration(labelText: 'Phone number'),
-                validator: (v) => RegExp(r'^\+?[0-9 ()-]{7,20}$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid phone number',
+                decoration: InputDecoration(labelText: l.phoneNumber),
+                validator: (v) => RegExp(r'^\+?[0-9 ()-]{7,20}$').hasMatch((v ?? '').trim()) ? null : l.phoneInvalid,
               ),
             const SizedBox(height: Spacing.md),
-            if (cfg.isDevelopment) const InlineBanner(message: 'Development installation: one-time codes are NOT sent by SMS. They are written to the SACCO API\'s development outbox for testers.', isError: false, icon: Icons.developer_mode),
+            if (cfg.isDevelopment) InlineBanner(message: l.devOtpBanner, isError: false, icon: Icons.developer_mode),
             const SizedBox(height: Spacing.lg),
-            BusyButton(label: 'Send code', busy: busy, onPressed: _submit),
+            BusyButton(label: l.sendCode, busy: busy, onPressed: _submit),
           ]),
         ),
       ),
@@ -255,21 +277,22 @@ class _OtpVerifyState extends ConsumerState<OtpVerifyScreen> with _Submit<OtpVer
 
   @override
   Widget build(BuildContext context) {
+    final l = _l(context);
     final f = ref.watch(otpFlowProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Enter the code'), leading: BackButton(onPressed: () => context.go('/otp/start/${f.flow.name}'))),
+      appBar: _bar(context, l.enterCodeTitle, '/otp/start/${f.flow.name}'),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(padding: Spacing.page, children: [
-            Text('We sent a 6-digit code to the phone number your SACCO has on file. It works once and expires soon.', style: Theme.of(context).textTheme.bodyMedium),
+            Text(l.otpSentInfo, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: Spacing.md),
-            if (error != null) ...[InlineBanner(message: error!), const SizedBox(height: Spacing.md)],
+            if (error != null) ...[Semantics(liveRegion: true, child: InlineBanner(message: error!)), const SizedBox(height: Spacing.md)],
             CodeField(controller: _code, onSubmitted: (_) => _submit()),
             const SizedBox(height: Spacing.lg),
-            BusyButton(label: 'Verify', busy: busy, onPressed: _submit),
+            BusyButton(label: l.verify, busy: busy, onPressed: _submit),
             const SizedBox(height: Spacing.sm),
-            TextButton(onPressed: () => context.go('/otp/start/${f.flow.name}'), child: const Text('Send a new code')),
+            TextButton(onPressed: () => context.go('/otp/start/${f.flow.name}'), child: Text(l.sendNewCode)),
           ]),
         ),
       ),
@@ -280,10 +303,10 @@ class _OtpVerifyState extends ConsumerState<OtpVerifyScreen> with _Submit<OtpVer
 /// Minimum length the app asks for. The SACCO sets its own minimum (default 8) and the API is the judge of whether a credential is acceptable.
 const int minCredentialLength = 6;
 
-String? credentialProblem(String? v) {
+String? credentialProblem(AppLocalizations l, String? v) {
   final s = v ?? '';
-  if (s.length < minCredentialLength) return 'Use at least $minCredentialLength characters (your SACCO may require more)';
-  if (s.length > 64) return 'Use at most 64 characters';
+  if (s.length < minCredentialLength) return l.credMinLength(minCredentialLength);
+  if (s.length > 64) return l.credMaxLength;
   return null;
 }
 
@@ -316,21 +339,22 @@ class _CredentialState extends ConsumerState<CredentialScreen> with _Submit<Cred
 
   @override
   Widget build(BuildContext context) {
+    final l = _l(context);
     final recovery = ref.watch(otpFlowProvider).flow == OtpFlow.recovery;
     return Scaffold(
-      appBar: AppBar(title: Text(recovery ? 'Set a new credential' : 'Choose your credential'), leading: BackButton(onPressed: () => context.go('/welcome'))),
+      appBar: _bar(context, recovery ? l.setNewCredential : l.chooseCredential, '/welcome'),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(padding: Spacing.page, children: [
-            Text('Your credential is a PIN or password you will use with this phone to sign in. Do not use your phone number, member number or a simple pattern like 12345678.', style: Theme.of(context).textTheme.bodyMedium),
+            Text(l.credentialAdvice, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: Spacing.md),
-            if (error != null) ...[InlineBanner(message: error!), const SizedBox(height: Spacing.md)],
-            SecretField(controller: _one, label: recovery ? 'New credential' : 'Credential', validator: credentialProblem, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.newPassword]),
+            if (error != null) ...[Semantics(liveRegion: true, child: InlineBanner(message: error!)), const SizedBox(height: Spacing.md)],
+            SecretField(controller: _one, label: recovery ? l.newCredential : l.credentialLabel, validator: (v) => credentialProblem(l, v), textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.newPassword]),
             const SizedBox(height: Spacing.md),
-            SecretField(controller: _two, label: 'Repeat credential', validator: (v) => v == _one.text ? null : 'The two entries do not match', textInputAction: TextInputAction.done, onSubmitted: (_) => _submit()),
+            SecretField(controller: _two, label: l.repeatCredential, validator: (v) => v == _one.text ? null : l.entriesDontMatch, textInputAction: TextInputAction.done, onSubmitted: (_) => _submit()),
             const SizedBox(height: Spacing.lg),
-            BusyButton(label: recovery ? 'Reset and add this phone' : 'Finish enrolment', busy: busy, onPressed: _submit),
+            BusyButton(label: recovery ? l.resetAndAddPhone : l.finishEnrolment, busy: busy, onPressed: _submit),
           ]),
         ),
       ),
@@ -343,21 +367,29 @@ class FlowDoneScreen extends StatelessWidget {
   final EnrolmentStatus? result;
   @override
   Widget build(BuildContext context) {
+    final l = _l(context);
     final r = result;
     final pending = r?.isPending ?? false;
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: Spacing.page, children: [
           const SizedBox(height: Spacing.xl),
-          Icon(pending ? Icons.hourglass_top : Icons.check_circle, size: 72, color: Theme.of(context).colorScheme.primary, semanticLabel: pending ? 'Waiting for approval' : 'Done'),
+          Icon(pending ? Icons.hourglass_top : Icons.check_circle, size: 72, color: Theme.of(context).colorScheme.primary, semanticLabel: pending ? l.semWaitingApproval : l.semDone),
           const SizedBox(height: Spacing.md),
-          Semantics(header: true, child: Text(pending ? 'Waiting for your SACCO' : 'You are set up', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall)),
+          Semantics(header: true, child: Text(pending ? l.doneWaitingTitle : l.doneSetUpTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall)),
           const SizedBox(height: Spacing.sm),
-          Text(r == null || r.message.isEmpty ? (pending ? 'Your SACCO must approve this phone before you can sign in.' : 'You can now sign in with your member number and credential.') : r.message, textAlign: TextAlign.center),
+          Text(r == null || r.message.isEmpty ? (pending ? l.doneWaitingBody : l.doneSetUpBody) : (completionText(l, r.message) ?? r.message), textAlign: TextAlign.center),
           const SizedBox(height: Spacing.xl),
-          FilledButton(onPressed: () => context.go(pending ? '/welcome' : '/login'), child: Text(pending ? 'Back' : 'Sign in')),
+          FilledButton(onPressed: () => context.go(pending ? '/welcome' : '/login'), child: Text(pending ? l.back : l.signIn)),
         ]),
       ),
     );
   }
+}
+
+/// The API's standard completion messages, said in the member's language; anything else is shown as the SACCO sent it (a note about an attestation result, for example).
+String? completionText(AppLocalizations l, String m) {
+  if (m == 'Mobile banking is active. Sign in with your credential.' || m == 'The device is registered. Sign in.' || m == 'Your credential and device are reset. Sign in.') return l.doneSetUpBody;
+  if (m == 'Your request is waiting for approval by the SACCO.' || m == 'Your recovery is waiting for approval by the SACCO.') return l.doneWaitingBody;
+  return null;
 }

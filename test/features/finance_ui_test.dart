@@ -118,7 +118,9 @@ void main() {
     await t.pumpAndSettle();
     expect(s.finance.transactionPages, 2);
     // direction filter works on the loaded rows
-    await t.scrollUntilVisible(find.text('Money in'), -300);
+    await t.scrollUntilVisible(find.widgetWithText(ChoiceChip, 'Money in'), -300);
+    await t.ensureVisible(find.widgetWithText(ChoiceChip, 'Money in'));
+    await t.pumpAndSettle();
     await t.tap(find.widgetWithText(ChoiceChip, 'Money in'));
     await t.pumpAndSettle();
     expect(find.text('Withdrawal'), findsNothing);

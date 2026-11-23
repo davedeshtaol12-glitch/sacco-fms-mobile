@@ -56,6 +56,12 @@ void main() {
   }
 
   Future<void> confirm(WidgetTester t, {String credential = 'Sunrise-4829'}) async {
+    // the member first reads the final debit and continues; only then is the credential asked for
+    if (find.text('Continue to confirmation').evaluate().isNotEmpty) {
+      await t.ensureVisible(find.text('Continue to confirmation'));
+      await t.tap(find.text('Continue to confirmation'));
+      await t.pumpAndSettle();
+    }
     await t.enterText(find.widgetWithText(TextFormField, 'Your mobile credential'), credential);
     await t.ensureVisible(find.widgetWithText(FilledButton, 'Confirm transfer'));
     await t.tap(find.widgetWithText(FilledButton, 'Confirm transfer'));
@@ -85,7 +91,7 @@ void main() {
       await launchSignedIn(t, server, native: FakeNativePlatform(level: 'TEE'), config: withTransfers());
       await openTab(t, 'Savings');
       expect(find.text('Transfer between my accounts'), findsNothing);
-      expect(find.textContaining('KEY_NOT_ATTESTED'), findsOneWidget);
+      expect(find.textContaining('has not been verified by your SACCO'), findsOneWidget, reason: 'the reason from the server, in the member language');
     });
 
     testWidgets('where transfers are available the Savings screen and Home offer them', (t) async {
@@ -108,7 +114,10 @@ void main() {
       expect(find.text('SAV-0002'), findsOneWidget);
       expect(find.textContaining('250.00'), findsWidgets);
       expect(find.text('Rent share'), findsOneWidget);
-      expect(find.textContaining('Any fee is decided by your SACCO'), findsOneWidget);
+      expect(find.text('Fee'), findsOneWidget);
+      expect(find.text('No fee for this transfer'), findsOneWidget, reason: 'a zero fee is stated, not omitted');
+      expect(find.text('Total debited from your account'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Your mobile credential'), findsNothing, reason: 'no credential is asked for before the final debit has been reviewed');
       expect(api.confirmCalls, 0, reason: 'nothing is sent until the member confirms');
       await confirm(t);
       expect(find.text('Transfer completed'), findsOneWidget);
@@ -121,7 +130,7 @@ void main() {
       await t.tap(find.text('View receipt'));
       await t.pumpAndSettle();
       expect(find.text('Receipt'), findsOneWidget);
-      expect(find.text('Total debited'), findsOneWidget);
+      expect(find.text('Total debited'), findsWidgets);
     });
 
     testWidgets('waiting for approval: nothing is shown as completed; the status is read again until the approver acts', (t) async {
@@ -215,6 +224,42 @@ void main() {
     });
   });
 
+  group('charges', () {
+    testWidgets('a fee-bearing transfer shows the amount, the charge, the total debited and the amount credited before any credential, and posts exactly that', (t) async {
+      await launch(t);
+      api.fee = 5.75;
+      await openTransfer(t);
+      await fill(t, amount: '100.00');
+      await review(t);
+      expect(find.text('Check your transfer'), findsOneWidget);
+      expect(find.textContaining('5.75'), findsWidgets);
+      expect(find.textContaining('105.75'), findsWidgets, reason: 'the total that will be debited');
+      expect(find.text('Amount received by the destination'), findsOneWidget);
+      expect(find.text('No fee for this transfer'), findsNothing);
+      expect(find.text('TRF'), findsOneWidget, reason: 'the charge behind the fee');
+      expect(find.widgetWithText(TextFormField, 'Your mobile credential'), findsNothing);
+      await confirm(t);
+      expect(find.text('Transfer completed'), findsOneWidget);
+      expect(api.journalsPosted, 2);
+      expect(api.accounts.firstWhere((a) => a['id'] == 'a1')['balance'], closeTo(12500.50 - 105.75, 0.001), reason: 'the source was debited the total the member reviewed');
+      expect(api.accounts.firstWhere((a) => a['id'] == 'a2')['balance'], closeTo(300.00 + 100.00, 0.001));
+    });
+
+    testWidgets('a charge that changes after the quote refuses the transfer: nothing moves and the member is told to get a new quote', (t) async {
+      await launch(t);
+      api.fee = 2.00;
+      await openTransfer(t);
+      await fill(t);
+      await review(t);
+      api.fee = 7.00;
+      await confirm(t);
+      expect(find.text('Transfer not completed'), findsOneWidget);
+      expect(find.textContaining('charges changed'), findsWidgets);
+      expect(api.journalsPosted, 0);
+      expect(api.accounts.firstWhere((a) => a['id'] == 'a1')['balance'], 12500.50);
+    });
+  });
+
   group('connectivity', () {
     testWidgets('a response lost after the SACCO processed the transfer: the app does not resend, it asks for the status and then shows what is true', (t) async {
       await launch(t);
@@ -293,11 +338,15 @@ void main() {
       flow.setAmount('250.00');
       flow.requestQuote(c.read(transferOptionsProvider).requireValue);
       await t.pumpAndSettle();
+      flow.acknowledge();
+      await t.pumpAndSettle();
       expect(t.takeException(), isNull, reason: 'no overflow at twice the text size');
       expect(find.bySemanticsLabel(RegExp('Amount: .*250.00')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('From account: SAV-0001')), findsOneWidget);
-      await t.drag(find.byType(ListView).last, const Offset(0, -900));
-      await t.pumpAndSettle();
+      for (var i = 0; i < 6 && find.widgetWithText(FilledButton, 'Confirm transfer').evaluate().isEmpty; i++) {
+        await t.drag(find.byType(ListView).last, const Offset(0, -500));
+        await t.pumpAndSettle();
+      }
       expect(t.getSize(find.widgetWithText(FilledButton, 'Confirm transfer')).height, greaterThanOrEqualTo(48));
     });
   });

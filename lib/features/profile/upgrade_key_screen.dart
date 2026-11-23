@@ -49,7 +49,7 @@ class _State extends ConsumerState<UpgradeKeyScreen> {
     } on UpgradeUnavailable {
       if (mounted) setState(() => _error = tr(context).upgradeUnavailable);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e is UnauthenticatedFailure ? tr(context).upgradeCredential : FailureText.of(e));
+      if (mounted) setState(() => _error = e is UnauthenticatedFailure ? tr(context).upgradeCredential : FailureText.ofContext(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

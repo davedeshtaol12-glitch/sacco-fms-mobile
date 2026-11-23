@@ -1,0 +1,923 @@
+{
+ "tryAgain": {
+  "en": "Try again",
+  "am": "እንደገና ይሞክሩ"
+ },
+ "errorGeneric": {
+  "en": "Something went wrong. Please try again.",
+  "am": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
+ },
+ "noConnectionLabel": {
+  "en": "No connection",
+  "am": "ግንኙነት የለም"
+ },
+ "errorLabel": {
+  "en": "Error",
+  "am": "ስህተት"
+ },
+ "loadingStarting": {
+  "en": "Starting",
+  "am": "በመጀመር ላይ"
+ },
+ "showField": {
+  "en": "Show {label}",
+  "am": "{label} አሳይ",
+  "ph": {
+   "label": "String"
+  }
+ },
+ "hideField": {
+  "en": "Hide {label}",
+  "am": "{label} ደብቅ",
+  "ph": {
+   "label": "String"
+  }
+ },
+ "failNetwork": {
+  "en": "No connection to your SACCO. Check your internet and try again.",
+  "am": "ከማኅበርዎ ጋር ግንኙነት የለም። የኢንተርኔት ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።"
+ },
+ "failTls": {
+  "en": "A secure connection to your SACCO could not be made.",
+  "am": "ከማኅበርዎ ጋር ደኅንነቱ የተጠበቀ ግንኙነት መፍጠር አልተቻለም።"
+ },
+ "failUnauthenticated": {
+  "en": "Invalid credentials",
+  "am": "የማይሰራ የመግቢያ መረጃ"
+ },
+ "failForbidden": {
+  "en": "This is not allowed.",
+  "am": "ይህ አይፈቀድም።"
+ },
+ "failNotFound": {
+  "en": "Not found.",
+  "am": "አልተገኘም።"
+ },
+ "failValidation": {
+  "en": "Please check what you entered.",
+  "am": "ያስገቡትን እባክዎ ይፈትሹ።"
+ },
+ "failConflict": {
+  "en": "This conflicts with something already on record.",
+  "am": "ይህ አስቀድሞ ከተመዘገበ መረጃ ጋር ይጋጫል።"
+ },
+ "failRateLimited": {
+  "en": "Too many attempts. Please wait and try again.",
+  "am": "ብዙ ጊዜ ሞክረዋል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።"
+ },
+ "failUnavailable": {
+  "en": "Mobile banking is not available from your SACCO right now.",
+  "am": "የሞባይል ባንኪንግ አገልግሎት ከማኅበርዎ በአሁኑ ጊዜ አይገኝም።"
+ },
+ "failGone": {
+  "en": "This has expired.",
+  "am": "ይህ ጊዜው አልፎበታል።"
+ },
+ "failServer": {
+  "en": "Something went wrong at your SACCO. Please try again later.",
+  "am": "በማኅበርዎ በኩል የሆነ ችግር ተፈጥሯል። እባክዎ ቆይተው እንደገና ይሞክሩ።"
+ },
+ "failSessionExpired": {
+  "en": "Your session has ended. Please sign in again.",
+  "am": "ክፍለ ጊዜዎ አብቅቷል። እባክዎ እንደገና ይግቡ።"
+ },
+ "srvKeyNotAttested": {
+  "en": "This phone's key has not been verified by your SACCO, so money cannot be moved from it. Banking views still work.",
+  "am": "የዚህ ስልክ ቁልፍ በማኅበርዎ አልተረጋገጠም፤ ስለዚህ ከዚህ ገንዘብ ማዛወር አይቻልም። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvKeyNotHardware": {
+  "en": "This phone's key is not protected by secure hardware, so money cannot be moved from it. Banking views still work.",
+  "am": "የዚህ ስልክ ቁልፍ በደኅንነቱ በተጠበቀ ሃርድዌር አልተጠበቀም፤ ስለዚህ ከዚህ ገንዘብ ማዛወር አይቻልም። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvAttestationExpired": {
+  "en": "This phone's hardware verification has expired. Register this phone again. Banking views still work.",
+  "am": "የዚህ ስልክ የሃርድዌር ማረጋገጫ ጊዜው አልፏል። ይህን ስልክ እንደገና ይመዝግቡ። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvAttestationRevoked": {
+  "en": "This phone's verification was revoked. Register this phone again or use another phone. Banking views still work.",
+  "am": "የዚህ ስልክ ማረጋገጫ ተሽሯል። ይህን ስልክ እንደገና ይመዝግቡ ወይም ሌላ ስልክ ይጠቀሙ። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvAttestationRejected": {
+  "en": "Your SACCO did not accept this phone's hardware verification, so money cannot be moved from it. Banking views still work.",
+  "am": "ማኅበርዎ የዚህን ስልክ የሃርድዌር ማረጋገጫ አልተቀበለም፤ ስለዚህ ከዚህ ገንዘብ ማዛወር አይቻልም። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvAttestationApp": {
+  "en": "This phone was verified for an app your SACCO no longer accepts. Register this phone again with the current app.",
+  "am": "ይህ ስልክ ማኅበርዎ ከአሁን በኋላ ለማይቀበለው መተግበሪያ ተረጋግጦ ነበር። አሁን ባለው መተግበሪያ እንደገና ይመዝግቡ።"
+ },
+ "srvIos": {
+  "en": "Money transfers from iPhones are not available yet. Banking views still work.",
+  "am": "ከአይፎን ገንዘብ ማዛወር ገና አይገኝም። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "srvChargesChanged": {
+  "en": "The charges for this transfer changed after the quote was made, so nothing was done. Get a new quote.",
+  "am": "የዚህ ዝውውር ክፍያዎች ዋጋው ከተሰጠ በኋላ ተቀይረዋል፤ ስለዚህ ምንም አልተደረገም። አዲስ ዋጋ ይጠይቁ።"
+ },
+ "srvQuoteOutdated": {
+  "en": "This quote does not state its charges, so it cannot be confirmed. Get a new quote.",
+  "am": "ይህ ዋጋ ክፍያዎቹን አልገለጸም፤ ስለዚህ ማረጋገጥ አይቻልም። አዲስ ዋጋ ይጠይቁ።"
+ },
+ "srvStepUp": {
+  "en": "The device check was not accepted. Please try again.",
+  "am": "የመሣሪያ ማረጋገጫው አልተቀበለም። እባክዎ እንደገና ይሞክሩ።"
+ },
+ "srvInsufficient": {
+  "en": "The amount, with any charges, is more than the account can pay.",
+  "am": "መጠኑ ከክፍያዎች ጋር ሒሳቡ ከሚችለው በላይ ነው።"
+ },
+ "srvDailyLimit": {
+  "en": "This transfer is over your daily transfer limit.",
+  "am": "ይህ ዝውውር ከዕለታዊ የዝውውር ገደብዎ በላይ ነው።"
+ },
+ "srvTransfersOff": {
+  "en": "Transfers are not enabled.",
+  "am": "ዝውውር አልነቃም።"
+ },
+ "welcomeTagline": {
+  "en": "Member banking",
+  "am": "የአባላት ባንኪንግ"
+ },
+ "signIn": {
+  "en": "Sign in",
+  "am": "ግባ"
+ },
+ "enrolAsMember": {
+  "en": "Enrol as a member",
+  "am": "እንደ አባል ተመዝገብ"
+ },
+ "useThisPhoneExisting": {
+  "en": "Use this phone for my existing account",
+  "am": "ይህን ስልክ ለነባር ሒሳቤ ልጠቀም"
+ },
+ "forgotOrLost": {
+  "en": "Forgot my credential or lost my phone",
+  "am": "ሚስጥራዊ ቁጥሬን ረስቻለሁ ወይም ስልኬ ጠፍቷል"
+ },
+ "needHelp": {
+  "en": "Need help? {contacts}",
+  "am": "እርዳታ ይፈልጋሉ? {contacts}",
+  "ph": {
+   "contacts": "String"
+  }
+ },
+ "noteDeviceRemoved": {
+  "en": "This phone was removed from your account. Use your member number and phone to enrol again, or recover your account.",
+  "am": "ይህ ስልክ ከሒሳብዎ ተወግዷል። የአባል ቁጥርዎንና ስልክዎን በመጠቀም እንደገና ይመዝገቡ፣ ወይም ሒሳብዎን ያስመልሱ።"
+ },
+ "noteLoggedOut": {
+  "en": "You have signed out.",
+  "am": "ወጥተዋል።"
+ },
+ "memberNumber": {
+  "en": "Member number",
+  "am": "የአባል ቁጥር"
+ },
+ "enterMemberNumber": {
+  "en": "Enter your member number",
+  "am": "የአባል ቁጥርዎን ያስገቡ"
+ },
+ "credentialPinPassword": {
+  "en": "Credential (PIN or password)",
+  "am": "ሚስጥራዊ ቁጥር (ፒን ወይም የይለፍ ቃል)"
+ },
+ "enterCredential": {
+  "en": "Enter your credential",
+  "am": "ሚስጥራዊ ቁጥርዎን ያስገቡ"
+ },
+ "forgotCredential": {
+  "en": "Forgot my credential",
+  "am": "ሚስጥራዊ ቁጥሬን ረስቻለሁ"
+ },
+ "newPhone": {
+  "en": "This is a new phone",
+  "am": "ይህ አዲስ ስልክ ነው"
+ },
+ "signInRefused": {
+  "en": "The member number or credential is not correct. After several wrong attempts sign-in locks for a while.",
+  "am": "የአባል ቁጥሩ ወይም ሚስጥራዊ ቁጥሩ ትክክል አይደለም። ብዙ ጊዜ ከተሳሳቱ መግቢያው ለተወሰነ ጊዜ ይቆለፋል።"
+ },
+ "flowRecoveryTitle": {
+  "en": "Recover my account",
+  "am": "ሒሳቤን አስመልስ"
+ },
+ "flowNewDeviceTitle": {
+  "en": "Use this phone",
+  "am": "ይህን ስልክ ተጠቀም"
+ },
+ "otpIntroCredential": {
+  "en": "Enter your member number and credential. We will send a one-time code to the phone number your SACCO has on file.",
+  "am": "የአባል ቁጥርዎንና ሚስጥራዊ ቁጥርዎን ያስገቡ። ማኅበርዎ በመዝገብ ላይ ወዳለው ስልክ ቁጥር የአንድ ጊዜ ኮድ እንልካለን።"
+ },
+ "otpIntroPhone": {
+  "en": "Enter your member number and the phone number your SACCO has on file. We will send a one-time code to that phone.",
+  "am": "የአባል ቁጥርዎንና ማኅበርዎ በመዝገብ ላይ ያለውን ስልክ ቁጥር ያስገቡ። ወደዚያ ስልክ የአንድ ጊዜ ኮድ እንልካለን።"
+ },
+ "phoneNumber": {
+  "en": "Phone number",
+  "am": "ስልክ ቁጥር"
+ },
+ "devOtpBanner": {
+  "en": "Development installation: one-time codes are NOT sent by SMS. They are written to the SACCO API's development outbox for testers.",
+  "am": "የልማት ጭነት፦ የአንድ ጊዜ ኮዶች በኤስኤምኤስ አይላኩም። ለሞካሪዎች በማኅበሩ ኤፒአይ የልማት የመልዕክት ሳጥን ውስጥ ይጻፋሉ።"
+ },
+ "sendCode": {
+  "en": "Send code",
+  "am": "ኮድ ላክ"
+ },
+ "enterCodeTitle": {
+  "en": "Enter the code",
+  "am": "ኮዱን ያስገቡ"
+ },
+ "otpSentInfo": {
+  "en": "We sent a 6-digit code to the phone number your SACCO has on file. It works once and expires soon.",
+  "am": "ማኅበርዎ በመዝገብ ላይ ወዳለው ስልክ ቁጥር ባለ 6 አሃዝ ኮድ ልከናል። አንድ ጊዜ ብቻ ይሰራል፤ በቅርቡም ጊዜው ያልፋል።"
+ },
+ "verify": {
+  "en": "Verify",
+  "am": "አረጋግጥ"
+ },
+ "sendNewCode": {
+  "en": "Send a new code",
+  "am": "አዲስ ኮድ ላክ"
+ },
+ "codeInvalid": {
+  "en": "Enter the 6-digit code",
+  "am": "ባለ 6 አሃዝ ኮዱን ያስገቡ"
+ },
+ "oneTimeCode": {
+  "en": "One-time code",
+  "am": "የአንድ ጊዜ ኮድ"
+ },
+ "credMinLength": {
+  "en": "Use at least {n} characters (your SACCO may require more)",
+  "am": "ቢያንስ {n} ቁምፊዎች ይጠቀሙ (ማኅበርዎ ተጨማሪ ሊጠይቅ ይችላል)",
+  "ph": {
+   "n": "int"
+  }
+ },
+ "credMaxLength": {
+  "en": "Use at most 64 characters",
+  "am": "ቢበዛ 64 ቁምፊዎች ይጠቀሙ"
+ },
+ "setNewCredential": {
+  "en": "Set a new credential",
+  "am": "አዲስ ሚስጥራዊ ቁጥር ያዘጋጁ"
+ },
+ "chooseCredential": {
+  "en": "Choose your credential",
+  "am": "ሚስጥራዊ ቁጥርዎን ይምረጡ"
+ },
+ "credentialAdvice": {
+  "en": "Your credential is a PIN or password you will use with this phone to sign in. Do not use your phone number, member number or a simple pattern like 12345678.",
+  "am": "ሚስጥራዊ ቁጥርዎ በዚህ ስልክ ለመግባት የሚጠቀሙበት ፒን ወይም የይለፍ ቃል ነው። ስልክ ቁጥርዎን፣ የአባል ቁጥርዎን ወይም እንደ 12345678 ያለ ቀላል ቅደም ተከተል አይጠቀሙ።"
+ },
+ "newCredential": {
+  "en": "New credential",
+  "am": "አዲስ ሚስጥራዊ ቁጥር"
+ },
+ "credentialLabel": {
+  "en": "Credential",
+  "am": "ሚስጥራዊ ቁጥር"
+ },
+ "repeatCredential": {
+  "en": "Repeat credential",
+  "am": "ሚስጥራዊ ቁጥሩን ይድገሙ"
+ },
+ "entriesDontMatch": {
+  "en": "The two entries do not match",
+  "am": "ሁለቱ ግቤቶች አይመሳሰሉም"
+ },
+ "resetAndAddPhone": {
+  "en": "Reset and add this phone",
+  "am": "ዳግም አስጀምርና ይህን ስልክ ጨምር"
+ },
+ "finishEnrolment": {
+  "en": "Finish enrolment",
+  "am": "ምዝገባውን ጨርስ"
+ },
+ "semWaitingApproval": {
+  "en": "Waiting for approval",
+  "am": "ማረጋገጫን በመጠባበቅ ላይ"
+ },
+ "semDone": {
+  "en": "Done",
+  "am": "ተጠናቋል"
+ },
+ "doneWaitingTitle": {
+  "en": "Waiting for your SACCO",
+  "am": "ማኅበርዎን በመጠባበቅ ላይ"
+ },
+ "doneSetUpTitle": {
+  "en": "You are set up",
+  "am": "ሁሉም ተዘጋጅቷል"
+ },
+ "doneWaitingBody": {
+  "en": "Your SACCO must approve this phone before you can sign in.",
+  "am": "ከመግባትዎ በፊት ማኅበርዎ ይህን ስልክ ማጽደቅ አለበት።"
+ },
+ "doneSetUpBody": {
+  "en": "You can now sign in with your member number and credential.",
+  "am": "አሁን በአባል ቁጥርዎና በሚስጥራዊ ቁጥርዎ መግባት ይችላሉ።"
+ },
+ "back": {
+  "en": "Back",
+  "am": "ተመለስ"
+ },
+ "reportLostTitle": {
+  "en": "Report {name} lost?",
+  "am": "{name} መጥፋቱን ሪፖርት ያድርጉ?",
+  "ph": {
+   "name": "String"
+  }
+ },
+ "removeDeviceTitle": {
+  "en": "Remove {name}?",
+  "am": "{name} ይወገድ?",
+  "ph": {
+   "name": "String"
+  }
+ },
+ "thisPhoneLower": {
+  "en": "this phone",
+  "am": "ይህ ስልክ"
+ },
+ "reportLostBody": {
+  "en": "The phone and all its sessions end at once. We recommend you also change your credential.",
+  "am": "ስልኩና ሁሉም ክፍለ ጊዜዎቹ ወዲያውኑ ይቋረጣሉ። ሚስጥራዊ ቁጥርዎንም እንዲቀይሩ እንመክራለን።"
+ },
+ "removeDeviceBody": {
+  "en": "The phone can no longer sign in to your account.",
+  "am": "ስልኩ ወደ ሒሳብዎ መግባት አይችልም።"
+ },
+ "enrolAgainNote": {
+  "en": " You will have to enrol again to use this phone.",
+  "am": " ይህን ስልክ ለመጠቀም እንደገና መመዝገብ ይኖርብዎታል።"
+ },
+ "reportLostAction": {
+  "en": "Report lost",
+  "am": "መጥፋቱን ሪፖርት አድርግ"
+ },
+ "removeAction": {
+  "en": "Remove",
+  "am": "አስወግድ"
+ },
+ "reportedLostSnack": {
+  "en": "Reported lost. {n} session(s) ended.",
+  "am": "መጥፋቱ ሪፖርት ተደርጓል። {n} ክፍለ ጊዜ(ዎች) ተቋርጠዋል።",
+  "ph": {
+   "n": "int"
+  }
+ },
+ "changeCredentialPrecaution": {
+  "en": " Change your credential as a precaution.",
+  "am": " ለጥንቃቄ ሚስጥራዊ ቁጥርዎን ይቀይሩ።"
+ },
+ "loadingDevices": {
+  "en": "Loading devices",
+  "am": "መሣሪያዎችን በመጫን ላይ"
+ },
+ "thisPhoneChip": {
+  "en": "This phone",
+  "am": "ይህ ስልክ"
+ },
+ "deviceAdded": {
+  "en": "Added {date}",
+  "am": "የተጨመረው {date}",
+  "ph": {
+   "date": "String"
+  }
+ },
+ "deviceLastUsed": {
+  "en": "Last used {date}",
+  "am": "መጨረሻ የተጠቀሙት {date}",
+  "ph": {
+   "date": "String"
+  }
+ },
+ "deviceKey": {
+  "en": "Key {fingerprint}",
+  "am": "ቁልፍ {fingerprint}",
+  "ph": {
+   "fingerprint": "String"
+  }
+ },
+ "deviceKeyProtection": {
+  "en": "Key protection: {level}",
+  "am": "የቁልፍ ጥበቃ፦ {level}",
+  "ph": {
+   "level": "String"
+  }
+ },
+ "keyProtSoftwareNoTransfers": {
+  "en": "software (no money transfers)",
+  "am": "ሶፍትዌር (ገንዘብ ማዛወር አይፈቀድም)"
+ },
+ "levelSecureHardware": {
+  "en": "secure hardware",
+  "am": "ደኅንነቱ የተጠበቀ ሃርድዌር"
+ },
+ "levelStrongBox": {
+  "en": "StrongBox",
+  "am": "StrongBox"
+ },
+ "levelEnclave": {
+  "en": "Secure Enclave",
+  "am": "Secure Enclave"
+ },
+ "keyProtVerified": {
+  "en": "{level}, verified by your SACCO",
+  "am": "{level}፣ በማኅበርዎ የተረጋገጠ",
+  "ph": {
+   "level": "String"
+  }
+ },
+ "keyProtClaimed": {
+  "en": "{level}, not verified",
+  "am": "{level}፣ ያልተረጋገጠ",
+  "ph": {
+   "level": "String"
+  }
+ },
+ "credentialChangedDone": {
+  "en": "Your credential was changed. Other phones were signed out.",
+  "am": "ሚስጥራዊ ቁጥርዎ ተቀይሯል። ሌሎች ስልኮች ወጥተዋል።"
+ },
+ "currentCredentialWrong": {
+  "en": "Your current credential is not correct.",
+  "am": "አሁን ያለዎት ሚስጥራዊ ቁጥር ትክክል አይደለም።"
+ },
+ "currentCredential": {
+  "en": "Current credential",
+  "am": "አሁን ያለ ሚስጥራዊ ቁጥር"
+ },
+ "enterCurrentCredential": {
+  "en": "Enter your current credential",
+  "am": "አሁን ያለዎትን ሚስጥራዊ ቁጥር ያስገቡ"
+ },
+ "repeatNewCredential": {
+  "en": "Repeat new credential",
+  "am": "አዲሱን ሚስጥራዊ ቁጥር ይድገሙ"
+ },
+ "language": {
+  "en": "Language",
+  "am": "ቋንቋ"
+ },
+ "languageHint": {
+  "en": "Choose the language of the app",
+  "am": "የመተግበሪያውን ቋንቋ ይምረጡ"
+ },
+ "languageSystem": {
+  "en": "Phone language",
+  "am": "የስልኩ ቋንቋ"
+ },
+ "languageEnglish": {
+  "en": "English",
+  "am": "English"
+ },
+ "languageAmharic": {
+  "en": "አማርኛ",
+  "am": "አማርኛ"
+ },
+ "transferTitle": {
+  "en": "Transfer between my accounts",
+  "am": "በራሴ ሒሳቦች መካከል ዝውውር"
+ },
+ "transferHistory": {
+  "en": "Transfer history",
+  "am": "የዝውውር ታሪክ"
+ },
+ "fromAccount": {
+  "en": "From account",
+  "am": "ከሒሳብ"
+ },
+ "toAccount": {
+  "en": "To account",
+  "am": "ወደ ሒሳብ"
+ },
+ "amountEtb": {
+  "en": "Amount (ETB)",
+  "am": "መጠን (ብር)"
+ },
+ "referenceOptional": {
+  "en": "Reference (optional)",
+  "am": "ማጣቀሻ (አማራጭ)"
+ },
+ "reviewTransfer": {
+  "en": "Review transfer",
+  "am": "ዝውውሩን ገምግም"
+ },
+ "confirmTransfer": {
+  "en": "Confirm transfer",
+  "am": "ዝውውሩን አረጋግጥ"
+ },
+ "changeDetails": {
+  "en": "Change details",
+  "am": "ዝርዝሩን ቀይር"
+ },
+ "getNewQuote": {
+  "en": "Get a new quote",
+  "am": "አዲስ ዋጋ ጠይቅ"
+ },
+ "mobileCredential": {
+  "en": "Your mobile credential",
+  "am": "የሞባይል ሚስጥራዊ ቁጥርዎ"
+ },
+ "checkStatus": {
+  "en": "Check status",
+  "am": "ሁኔታውን ተመልከት"
+ },
+ "refresh": {
+  "en": "Refresh",
+  "am": "አድስ"
+ },
+ "done": {
+  "en": "Done",
+  "am": "ተጠናቋል"
+ },
+ "newTransferAgain": {
+  "en": "Make another transfer",
+  "am": "ሌላ ዝውውር አድርግ"
+ },
+ "viewReceipt": {
+  "en": "View receipt",
+  "am": "ደረሰኙን ተመልከት"
+ },
+ "transfersUnavailableTitle": {
+  "en": "Transfers are not available",
+  "am": "ዝውውር አይገኝም"
+ },
+ "transfersUnavailableMessage": {
+  "en": "Your SACCO has not switched on transfers from the app.",
+  "am": "ማኅበርዎ ከመተግበሪያው ዝውውር አላነቃም።"
+ },
+ "phoneBlockedTitle": {
+  "en": "Transfers are not available from this phone",
+  "am": "ከዚህ ስልክ ዝውውር አይገኝም"
+ },
+ "phoneBlockedDefault": {
+  "en": "Your SACCO has not verified this phone's key. Banking views still work.",
+  "am": "ማኅበርዎ የዚህን ስልክ ቁልፍ አላረጋገጠም። የሒሳብ እይታዎች አሁንም ይሰራሉ።"
+ },
+ "noEligibleAccounts": {
+  "en": "You need at least two active savings accounts that allow this transfer.",
+  "am": "ይህን ዝውውር የሚፈቅዱ ቢያንስ ሁለት ንቁ የቁጠባ ሒሳቦች ያስፈልጉዎታል።"
+ },
+ "nothingMovedYet": {
+  "en": "Nothing has moved yet. Money moves only after you confirm.",
+  "am": "እስካሁን ምንም ገንዘብ አልተንቀሳቀሰም። ገንዘብ የሚንቀሳቀሰው ካረጋገጡ በኋላ ብቻ ነው።"
+ },
+ "dailyLimitLabel": {
+  "en": "Daily transfer limit",
+  "am": "ዕለታዊ የዝውውር ገደብ"
+ },
+ "usedTodayLabel": {
+  "en": "Used today",
+  "am": "ዛሬ የተጠቀሙት"
+ },
+ "remainingTodayLabel": {
+  "en": "Remaining today",
+  "am": "ዛሬ የቀረ"
+ },
+ "noDailyLimit": {
+  "en": "Your SACCO has not set a daily transfer limit.",
+  "am": "ማኅበርዎ ዕለታዊ የዝውውር ገደብ አላስቀመጠም።"
+ },
+ "availableLabel": {
+  "en": "Available",
+  "am": "ሊወጣ የሚችል"
+ },
+ "validUntil": {
+  "en": "Valid until",
+  "am": "የሚያገለግለው እስከ"
+ },
+ "expiredWord": {
+  "en": "Expired",
+  "am": "ጊዜው አልፏል"
+ },
+ "secondsLeft": {
+  "en": "{n}s",
+  "am": "{n} ሰከንድ",
+  "ph": {
+   "n": "int"
+  }
+ },
+ "receiptNumberLabel": {
+  "en": "Receipt number",
+  "am": "የደረሰኝ ቁጥር"
+ },
+ "referenceLabel": {
+  "en": "Reference",
+  "am": "ማጣቀሻ"
+ },
+ "balanceAfterTransfer": {
+  "en": "Balance after transfer",
+  "am": "ከዝውውሩ በኋላ ቀሪ ሒሳብ"
+ },
+ "totalDebitedLabel": {
+  "en": "Total debited",
+  "am": "ጠቅላላ የተቀነሰ"
+ },
+ "feeLabel": {
+  "en": "Fee",
+  "am": "የአገልግሎት ክፍያ"
+ },
+ "amountWord": {
+  "en": "Amount",
+  "am": "መጠን"
+ },
+ "startedLabel": {
+  "en": "Started",
+  "am": "የተጀመረው"
+ },
+ "confirmedLabel": {
+  "en": "Confirmed",
+  "am": "የተረጋገጠው"
+ },
+ "postedLabel": {
+  "en": "Posted",
+  "am": "የተመዘገበው"
+ },
+ "receiptHeading": {
+  "en": "Receipt",
+  "am": "ደረሰኝ"
+ },
+ "transferWord": {
+  "en": "Transfer",
+  "am": "ዝውውር"
+ },
+ "emptyHistoryTitle": {
+  "en": "No transfers yet",
+  "am": "እስካሁን ዝውውር የለም"
+ },
+ "emptyHistoryMessage": {
+  "en": "Transfers you make between your own accounts appear here, including those waiting for approval.",
+  "am": "በራስዎ ሒሳቦች መካከል የሚያደርጓቸው ዝውውሮች፣ ማረጋገጫ የሚጠባበቁትንም ጨምሮ፣ እዚህ ይታያሉ።"
+ },
+ "reviewHeading": {
+  "en": "Check your transfer",
+  "am": "ዝውውርዎን ይመልከቱ"
+ },
+ "reviewFinalDebit": {
+  "en": "Total debited from your account",
+  "am": "ከሒሳብዎ የሚቀነሰው ጠቅላላ"
+ },
+ "reviewCredited": {
+  "en": "Amount received by the destination",
+  "am": "መድረሻው የሚቀበለው መጠን"
+ },
+ "feeNone": {
+  "en": "No fee for this transfer",
+  "am": "ለዚህ ዝውውር ክፍያ የለም"
+ },
+ "feeBreakdownWaived": {
+  "en": "{code} (waived)",
+  "am": "{code} (ተሰርዟል)",
+  "ph": {
+   "code": "String"
+  }
+ },
+ "continueToConfirm": {
+  "en": "Continue to confirmation",
+  "am": "ወደ ማረጋገጫ ቀጥል"
+ },
+ "reviewFirstHint": {
+  "en": "Check the total that will be debited. You will enter your credential on the next step.",
+  "am": "የሚቀነሰውን ጠቅላላ ይመልከቱ። ሚስጥራዊ ቁጥርዎን በሚቀጥለው ደረጃ ያስገባሉ።"
+ },
+ "quoteChargesNote": {
+  "en": "The charge is the one your SACCO's fee schedule gives now. If it changes before you confirm, the transfer is refused and you get a new quote.",
+  "am": "ክፍያው ማኅበርዎ አሁን በክፍያ ሠንጠረዡ መሠረት የሚያስከፍለው ነው። ከማረጋገጥዎ በፊት ከተቀየረ ዝውውሩ ውድቅ ይሆናል፤ አዲስ ዋጋም ያገኛሉ።"
+ },
+ "quoteExpiredBanner": {
+  "en": "This quote has expired. Nothing has moved.",
+  "am": "የዚህ ዋጋ ጊዜ አልፏል። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "phaseStepUp": {
+  "en": "Checking this phone's key…",
+  "am": "የዚህን ስልክ ቁልፍ በመፈተሽ ላይ…"
+ },
+ "phaseSigning": {
+  "en": "Signing with this phone's key…",
+  "am": "በዚህ ስልክ ቁልፍ በመፈረም ላይ…"
+ },
+ "phaseSubmitting": {
+  "en": "Sending to your SACCO…",
+  "am": "ወደ ማኅበርዎ በመላክ ላይ…"
+ },
+ "phaseWait": {
+  "en": "Please wait…",
+  "am": "እባክዎ ይጠብቁ…"
+ },
+ "problemNoSource": {
+  "en": "Choose the account to take money from.",
+  "am": "ገንዘብ የሚወሰድበትን ሒሳብ ይምረጡ።"
+ },
+ "problemNoDestination": {
+  "en": "Choose the account to send money to.",
+  "am": "ገንዘብ የሚላክበትን ሒሳብ ይምረጡ።"
+ },
+ "problemSameAccount": {
+  "en": "Choose two different accounts.",
+  "am": "ሁለት የተለያዩ ሒሳቦችን ይምረጡ።"
+ },
+ "problemBadAmount": {
+  "en": "Enter an amount with at most two decimals, for example 250.00.",
+  "am": "ቢበዛ ሁለት የአስርዮሽ ቦታ ያለው መጠን ያስገቡ፣ ለምሳሌ 250.00።"
+ },
+ "problemZeroAmount": {
+  "en": "The amount must be more than zero.",
+  "am": "መጠኑ ከዜሮ በላይ መሆን አለበት።"
+ },
+ "problemSourceNotAllowed": {
+  "en": "Money cannot be taken from this account.",
+  "am": "ከዚህ ሒሳብ ገንዘብ መውሰድ አይቻልም።"
+ },
+ "problemDestinationNotAllowed": {
+  "en": "Money cannot be sent to this account.",
+  "am": "ወደዚህ ሒሳብ ገንዘብ መላክ አይቻልም።"
+ },
+ "problemInsufficient": {
+  "en": "The amount is more than the available balance of the account.",
+  "am": "መጠኑ ከሒሳቡ ሊወጣ ከሚችለው ቀሪ ሒሳብ በላይ ነው።"
+ },
+ "problemOverDailyLimit": {
+  "en": "The amount is over what is left of your daily transfer limit.",
+  "am": "መጠኑ ከቀረዎት ዕለታዊ የዝውውር ገደብ በላይ ነው።"
+ },
+ "problemReferenceTooLong": {
+  "en": "The reference can have at most 140 characters.",
+  "am": "ማጣቀሻው ቢበዛ 140 ቁምፊዎች ሊኖሩት ይችላል።"
+ },
+ "statusPosted": {
+  "en": "Transfer completed",
+  "am": "ዝውውሩ ተጠናቋል"
+ },
+ "statusPendingApproval": {
+  "en": "Waiting for approval",
+  "am": "ማረጋገጫን በመጠባበቅ ላይ"
+ },
+ "statusSubmitted": {
+  "en": "Being processed",
+  "am": "በመስራት ላይ ነው"
+ },
+ "statusFailed": {
+  "en": "Transfer not completed",
+  "am": "ዝውውሩ አልተጠናቀቀም"
+ },
+ "statusRejected": {
+  "en": "Transfer rejected",
+  "am": "ዝውውሩ ውድቅ ተደርጓል"
+ },
+ "statusExpired": {
+  "en": "Transfer expired",
+  "am": "የዝውውሩ ጊዜ አልፏል"
+ },
+ "statusReversed": {
+  "en": "Transfer reversed",
+  "am": "ዝውውሩ ተሽሯል"
+ },
+ "statusQuoted": {
+  "en": "Not yet confirmed",
+  "am": "ገና አልተረጋገጠም"
+ },
+ "statusUnknown": {
+  "en": "Status unknown",
+  "am": "ሁኔታው አይታወቅም"
+ },
+ "bodyPosted": {
+  "en": "Your SACCO has recorded this transfer.",
+  "am": "ማኅበርዎ ይህንን ዝውውር መዝግቦታል።"
+ },
+ "bodyPendingApproval": {
+  "en": "Your SACCO must approve this transfer first. No money has moved yet.",
+  "am": "ማኅበርዎ መጀመሪያ ይህን ዝውውር ማጽደቅ አለበት። እስካሁን ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "bodySubmitted": {
+  "en": "Your SACCO received the transfer and is processing it. It is not confirmed as posted yet.",
+  "am": "ማኅበርዎ ዝውውሩን ተቀብሎ በመስራት ላይ ነው። እስካሁን እንደተመዘገበ አልተረጋገጠም።"
+ },
+ "bodyFailed": {
+  "en": "Your SACCO could not complete this transfer. No money has moved.",
+  "am": "ማኅበርዎ ይህንን ዝውውር ማጠናቀቅ አልቻለም። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "bodyRejected": {
+  "en": "Your SACCO did not approve this transfer. No money has moved.",
+  "am": "ማኅበርዎ ይህንን ዝውውር አላጸደቀም። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "bodyExpired": {
+  "en": "The transfer was not confirmed in time or was cancelled. No money has moved.",
+  "am": "ዝውውሩ በጊዜው አልተረጋገጠም ወይም ተሰርዟል። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "bodyReversed": {
+  "en": "This transfer was posted and later reversed by your SACCO.",
+  "am": "ይህ ዝውውር ተመዝግቦ ነበር፤ በኋላ በማኅበርዎ ተሽሯል።"
+ },
+ "bodyQuoted": {
+  "en": "This transfer has not been confirmed. No money has moved.",
+  "am": "ይህ ዝውውር አልተረጋገጠም። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "bodyUnknown": {
+  "en": "The status is not one this app knows. Treat it as not completed and ask your SACCO.",
+  "am": "ይህ ሁኔታ መተግበሪያው የሚያውቀው አይደለም። እንዳልተጠናቀቀ ቆጥረው ማኅበርዎን ይጠይቁ።"
+ },
+ "failureInsufficient": {
+  "en": "The available balance was not enough.",
+  "am": "ሊወጣ የሚችለው ቀሪ ሒሳብ በቂ አልነበረም።"
+ },
+ "failureRestricted": {
+  "en": "One of the accounts is frozen or restricted.",
+  "am": "ከሒሳቦቹ አንዱ የታገደ ወይም የተገደበ ነው።"
+ },
+ "failureNotActive": {
+  "en": "One of the accounts is not active.",
+  "am": "ከሒሳቦቹ አንዱ ንቁ አይደለም።"
+ },
+ "failureLimit": {
+  "en": "A limit on the account was exceeded.",
+  "am": "በሒሳቡ ላይ ያለ ገደብ አልፏል።"
+ },
+ "failurePolicy": {
+  "en": "The account's product rules do not allow it.",
+  "am": "የሒሳቡ የምርት ደንቦች አይፈቅዱም።"
+ },
+ "failureDaily": {
+  "en": "The daily transfer limit was reached.",
+  "am": "ዕለታዊ የዝውውር ገደቡ ደርሷል።"
+ },
+ "failureCharges": {
+  "en": "The charges changed after the quote. Get a new quote.",
+  "am": "ክፍያዎቹ ዋጋው ከተሰጠ በኋላ ተቀይረዋል። አዲስ ዋጋ ይጠይቁ።"
+ },
+ "failureQuoteOutdated": {
+  "en": "The quote did not state its charges. Get a new quote.",
+  "am": "ዋጋው ክፍያዎቹን አልገለጸም። አዲስ ዋጋ ይጠይቁ።"
+ },
+ "rejectionApprovalExpired": {
+  "en": "The approval request expired.",
+  "am": "የማረጋገጫ ጥያቄው ጊዜው አልፎበታል።"
+ },
+ "rejectionApprovalCancelled": {
+  "en": "The approval request was cancelled.",
+  "am": "የማረጋገጫ ጥያቄው ተሰርዟል።"
+ },
+ "flowQuoteMismatch": {
+  "en": "The SACCO's answer did not match the transfer you asked for, so nothing was signed. Please try again.",
+  "am": "የማኅበሩ ምላሽ ከጠየቁት ዝውውር ጋር አልተመሳሰለም፤ ስለዚህ ምንም አልተፈረመም። እባክዎ እንደገና ይሞክሩ።"
+ },
+ "flowCredentialRejected": {
+  "en": "The confirmation was not accepted. Check your mobile credential and try again. Nothing has moved.",
+  "am": "ማረጋገጫው አልተቀበለም። የሞባይል ሚስጥራዊ ቁጥርዎን ይፈትሹና እንደገና ይሞክሩ። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "flowExpired": {
+  "en": "This quote has expired. Nothing has moved. Get a new quote to continue.",
+  "am": "የዚህ ዋጋ ጊዜ አልፏል። ምንም ገንዘብ አልተንቀሳቀሰም። ለመቀጠል አዲስ ዋጋ ይጠይቁ።"
+ },
+ "flowSignFailed": {
+  "en": "This phone could not sign with its key. Nothing has moved.",
+  "am": "ይህ ስልክ በቁልፉ መፈረም አልቻለም። ምንም ገንዘብ አልተንቀሳቀሰም።"
+ },
+ "flowUnknownOutcome": {
+  "en": "We could not confirm what happened to this transfer. Nothing will be sent again until its status is known. Check the status below.",
+  "am": "በዚህ ዝውውር ላይ ምን እንደተፈጠረ ማረጋገጥ አልቻልንም። ሁኔታው እስኪታወቅ ድረስ ምንም እንደገና አይላክም። ከታች ሁኔታውን ይመልከቱ።"
+ },
+ "flowStatusFailed": {
+  "en": "The status could not be read right now. Try again in a moment. Do not start the transfer again until you have seen its status.",
+  "am": "ሁኔታው አሁን ማንበብ አልተቻለም። ትንሽ ቆይተው እንደገና ይሞክሩ። ሁኔታውን እስኪያዩ ድረስ ዝውውሩን እንደገና አይጀምሩ።"
+ },
+ "flowSessionEnded": {
+  "en": "Your session ended before the outcome was known. Sign in and open Transfer history to see what happened. Do not repeat the transfer until you have checked.",
+  "am": "ውጤቱ ሳይታወቅ ክፍለ ጊዜዎ አብቅቷል። ገብተው የዝውውር ታሪክን ይክፈቱና ምን እንደተፈጠረ ይመልከቱ። እስኪያረጋግጡ ድረስ ዝውውሩን አይድገሙ።"
+ },
+ "flowNotSubmitted": {
+  "en": "This transfer was not submitted and no money moved. You can confirm it again while the quote is valid.",
+  "am": "ይህ ዝውውር አልተላከም፤ ምንም ገንዘብ አልተንቀሳቀሰም። ዋጋው እስካለ ድረስ እንደገና ማረጋገጥ ይችላሉ።"
+ },
+ "unknownOutcomeTitle": {
+  "en": "We are not sure this transfer went through",
+  "am": "ይህ ዝውውር መሳካቱን እርግጠኛ አይደለንም"
+ },
+ "memberStatusActive": {
+  "en": "Active",
+  "am": "ንቁ"
+ },
+ "memberStatusSuspended": {
+  "en": "Suspended",
+  "am": "የታገደ"
+ },
+ "memberStatusExited": {
+  "en": "Exited",
+  "am": "የወጡ"
+ },
+ "memberStatusDeceased": {
+  "en": "Deceased",
+  "am": "ሕይወታቸው ያለፈ"
+ },
+ "memberStatusPending": {
+  "en": "Pending",
+  "am": "በመጠባበቅ ላይ"
+ },
+ "memberStatusDormant": {
+  "en": "Dormant",
+  "am": "እንቅስቃሴ የሌለው"
+ }
+}

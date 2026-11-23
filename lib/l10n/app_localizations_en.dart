@@ -684,4 +684,756 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get noConnectionLabel => 'No connection';
+
+  @override
+  String get errorLabel => 'Error';
+
+  @override
+  String get loadingStarting => 'Starting';
+
+  @override
+  String showField(String label) {
+    return 'Show $label';
+  }
+
+  @override
+  String hideField(String label) {
+    return 'Hide $label';
+  }
+
+  @override
+  String get failNetwork =>
+      'No connection to your SACCO. Check your internet and try again.';
+
+  @override
+  String get failTls => 'A secure connection to your SACCO could not be made.';
+
+  @override
+  String get failUnauthenticated => 'Invalid credentials';
+
+  @override
+  String get failForbidden => 'This is not allowed.';
+
+  @override
+  String get failNotFound => 'Not found.';
+
+  @override
+  String get failValidation => 'Please check what you entered.';
+
+  @override
+  String get failConflict => 'This conflicts with something already on record.';
+
+  @override
+  String get failRateLimited => 'Too many attempts. Please wait and try again.';
+
+  @override
+  String get failUnavailable =>
+      'Mobile banking is not available from your SACCO right now.';
+
+  @override
+  String get failGone => 'This has expired.';
+
+  @override
+  String get failServer =>
+      'Something went wrong at your SACCO. Please try again later.';
+
+  @override
+  String get failSessionExpired =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get srvKeyNotAttested =>
+      'This phone\'s key has not been verified by your SACCO, so money cannot be moved from it. Banking views still work.';
+
+  @override
+  String get srvKeyNotHardware =>
+      'This phone\'s key is not protected by secure hardware, so money cannot be moved from it. Banking views still work.';
+
+  @override
+  String get srvAttestationExpired =>
+      'This phone\'s hardware verification has expired. Register this phone again. Banking views still work.';
+
+  @override
+  String get srvAttestationRevoked =>
+      'This phone\'s verification was revoked. Register this phone again or use another phone. Banking views still work.';
+
+  @override
+  String get srvAttestationRejected =>
+      'Your SACCO did not accept this phone\'s hardware verification, so money cannot be moved from it. Banking views still work.';
+
+  @override
+  String get srvAttestationApp =>
+      'This phone was verified for an app your SACCO no longer accepts. Register this phone again with the current app.';
+
+  @override
+  String get srvIos =>
+      'Money transfers from iPhones are not available yet. Banking views still work.';
+
+  @override
+  String get srvChargesChanged =>
+      'The charges for this transfer changed after the quote was made, so nothing was done. Get a new quote.';
+
+  @override
+  String get srvQuoteOutdated =>
+      'This quote does not state its charges, so it cannot be confirmed. Get a new quote.';
+
+  @override
+  String get srvStepUp =>
+      'The device check was not accepted. Please try again.';
+
+  @override
+  String get srvInsufficient =>
+      'The amount, with any charges, is more than the account can pay.';
+
+  @override
+  String get srvDailyLimit =>
+      'This transfer is over your daily transfer limit.';
+
+  @override
+  String get srvTransfersOff => 'Transfers are not enabled.';
+
+  @override
+  String get welcomeTagline => 'Member banking';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get enrolAsMember => 'Enrol as a member';
+
+  @override
+  String get useThisPhoneExisting => 'Use this phone for my existing account';
+
+  @override
+  String get forgotOrLost => 'Forgot my credential or lost my phone';
+
+  @override
+  String needHelp(String contacts) {
+    return 'Need help? $contacts';
+  }
+
+  @override
+  String get noteDeviceRemoved =>
+      'This phone was removed from your account. Use your member number and phone to enrol again, or recover your account.';
+
+  @override
+  String get noteLoggedOut => 'You have signed out.';
+
+  @override
+  String get memberNumber => 'Member number';
+
+  @override
+  String get enterMemberNumber => 'Enter your member number';
+
+  @override
+  String get credentialPinPassword => 'Credential (PIN or password)';
+
+  @override
+  String get enterCredential => 'Enter your credential';
+
+  @override
+  String get forgotCredential => 'Forgot my credential';
+
+  @override
+  String get newPhone => 'This is a new phone';
+
+  @override
+  String get signInRefused =>
+      'The member number or credential is not correct. After several wrong attempts sign-in locks for a while.';
+
+  @override
+  String get flowRecoveryTitle => 'Recover my account';
+
+  @override
+  String get flowNewDeviceTitle => 'Use this phone';
+
+  @override
+  String get otpIntroCredential =>
+      'Enter your member number and credential. We will send a one-time code to the phone number your SACCO has on file.';
+
+  @override
+  String get otpIntroPhone =>
+      'Enter your member number and the phone number your SACCO has on file. We will send a one-time code to that phone.';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get devOtpBanner =>
+      'Development installation: one-time codes are NOT sent by SMS. They are written to the SACCO API\'s development outbox for testers.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get enterCodeTitle => 'Enter the code';
+
+  @override
+  String get otpSentInfo =>
+      'We sent a 6-digit code to the phone number your SACCO has on file. It works once and expires soon.';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get sendNewCode => 'Send a new code';
+
+  @override
+  String get codeInvalid => 'Enter the 6-digit code';
+
+  @override
+  String get oneTimeCode => 'One-time code';
+
+  @override
+  String credMinLength(int n) {
+    return 'Use at least $n characters (your SACCO may require more)';
+  }
+
+  @override
+  String get credMaxLength => 'Use at most 64 characters';
+
+  @override
+  String get setNewCredential => 'Set a new credential';
+
+  @override
+  String get chooseCredential => 'Choose your credential';
+
+  @override
+  String get credentialAdvice =>
+      'Your credential is a PIN or password you will use with this phone to sign in. Do not use your phone number, member number or a simple pattern like 12345678.';
+
+  @override
+  String get newCredential => 'New credential';
+
+  @override
+  String get credentialLabel => 'Credential';
+
+  @override
+  String get repeatCredential => 'Repeat credential';
+
+  @override
+  String get entriesDontMatch => 'The two entries do not match';
+
+  @override
+  String get resetAndAddPhone => 'Reset and add this phone';
+
+  @override
+  String get finishEnrolment => 'Finish enrolment';
+
+  @override
+  String get semWaitingApproval => 'Waiting for approval';
+
+  @override
+  String get semDone => 'Done';
+
+  @override
+  String get doneWaitingTitle => 'Waiting for your SACCO';
+
+  @override
+  String get doneSetUpTitle => 'You are set up';
+
+  @override
+  String get doneWaitingBody =>
+      'Your SACCO must approve this phone before you can sign in.';
+
+  @override
+  String get doneSetUpBody =>
+      'You can now sign in with your member number and credential.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String reportLostTitle(String name) {
+    return 'Report $name lost?';
+  }
+
+  @override
+  String removeDeviceTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get thisPhoneLower => 'this phone';
+
+  @override
+  String get reportLostBody =>
+      'The phone and all its sessions end at once. We recommend you also change your credential.';
+
+  @override
+  String get removeDeviceBody =>
+      'The phone can no longer sign in to your account.';
+
+  @override
+  String get enrolAgainNote =>
+      ' You will have to enrol again to use this phone.';
+
+  @override
+  String get reportLostAction => 'Report lost';
+
+  @override
+  String get removeAction => 'Remove';
+
+  @override
+  String reportedLostSnack(int n) {
+    return 'Reported lost. $n session(s) ended.';
+  }
+
+  @override
+  String get changeCredentialPrecaution =>
+      ' Change your credential as a precaution.';
+
+  @override
+  String get loadingDevices => 'Loading devices';
+
+  @override
+  String get thisPhoneChip => 'This phone';
+
+  @override
+  String deviceAdded(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String deviceLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String deviceKey(String fingerprint) {
+    return 'Key $fingerprint';
+  }
+
+  @override
+  String deviceKeyProtection(String level) {
+    return 'Key protection: $level';
+  }
+
+  @override
+  String get keyProtSoftwareNoTransfers => 'software (no money transfers)';
+
+  @override
+  String get levelSecureHardware => 'secure hardware';
+
+  @override
+  String get levelStrongBox => 'StrongBox';
+
+  @override
+  String get levelEnclave => 'Secure Enclave';
+
+  @override
+  String keyProtVerified(String level) {
+    return '$level, verified by your SACCO';
+  }
+
+  @override
+  String keyProtClaimed(String level) {
+    return '$level, not verified';
+  }
+
+  @override
+  String get credentialChangedDone =>
+      'Your credential was changed. Other phones were signed out.';
+
+  @override
+  String get currentCredentialWrong =>
+      'Your current credential is not correct.';
+
+  @override
+  String get currentCredential => 'Current credential';
+
+  @override
+  String get enterCurrentCredential => 'Enter your current credential';
+
+  @override
+  String get repeatNewCredential => 'Repeat new credential';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageHint => 'Choose the language of the app';
+
+  @override
+  String get languageSystem => 'Phone language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageAmharic => 'አማርኛ';
+
+  @override
+  String get transferTitle => 'Transfer between my accounts';
+
+  @override
+  String get transferHistory => 'Transfer history';
+
+  @override
+  String get fromAccount => 'From account';
+
+  @override
+  String get toAccount => 'To account';
+
+  @override
+  String get amountEtb => 'Amount (ETB)';
+
+  @override
+  String get referenceOptional => 'Reference (optional)';
+
+  @override
+  String get reviewTransfer => 'Review transfer';
+
+  @override
+  String get confirmTransfer => 'Confirm transfer';
+
+  @override
+  String get changeDetails => 'Change details';
+
+  @override
+  String get getNewQuote => 'Get a new quote';
+
+  @override
+  String get mobileCredential => 'Your mobile credential';
+
+  @override
+  String get checkStatus => 'Check status';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get newTransferAgain => 'Make another transfer';
+
+  @override
+  String get viewReceipt => 'View receipt';
+
+  @override
+  String get transfersUnavailableTitle => 'Transfers are not available';
+
+  @override
+  String get transfersUnavailableMessage =>
+      'Your SACCO has not switched on transfers from the app.';
+
+  @override
+  String get phoneBlockedTitle => 'Transfers are not available from this phone';
+
+  @override
+  String get phoneBlockedDefault =>
+      'Your SACCO has not verified this phone\'s key. Banking views still work.';
+
+  @override
+  String get noEligibleAccounts =>
+      'You need at least two active savings accounts that allow this transfer.';
+
+  @override
+  String get nothingMovedYet =>
+      'Nothing has moved yet. Money moves only after you confirm.';
+
+  @override
+  String get dailyLimitLabel => 'Daily transfer limit';
+
+  @override
+  String get usedTodayLabel => 'Used today';
+
+  @override
+  String get remainingTodayLabel => 'Remaining today';
+
+  @override
+  String get noDailyLimit => 'Your SACCO has not set a daily transfer limit.';
+
+  @override
+  String get availableLabel => 'Available';
+
+  @override
+  String get validUntil => 'Valid until';
+
+  @override
+  String get expiredWord => 'Expired';
+
+  @override
+  String secondsLeft(int n) {
+    return '${n}s';
+  }
+
+  @override
+  String get receiptNumberLabel => 'Receipt number';
+
+  @override
+  String get referenceLabel => 'Reference';
+
+  @override
+  String get balanceAfterTransfer => 'Balance after transfer';
+
+  @override
+  String get totalDebitedLabel => 'Total debited';
+
+  @override
+  String get feeLabel => 'Fee';
+
+  @override
+  String get amountWord => 'Amount';
+
+  @override
+  String get startedLabel => 'Started';
+
+  @override
+  String get confirmedLabel => 'Confirmed';
+
+  @override
+  String get postedLabel => 'Posted';
+
+  @override
+  String get receiptHeading => 'Receipt';
+
+  @override
+  String get transferWord => 'Transfer';
+
+  @override
+  String get emptyHistoryTitle => 'No transfers yet';
+
+  @override
+  String get emptyHistoryMessage =>
+      'Transfers you make between your own accounts appear here, including those waiting for approval.';
+
+  @override
+  String get reviewHeading => 'Check your transfer';
+
+  @override
+  String get reviewFinalDebit => 'Total debited from your account';
+
+  @override
+  String get reviewCredited => 'Amount received by the destination';
+
+  @override
+  String get feeNone => 'No fee for this transfer';
+
+  @override
+  String feeBreakdownWaived(String code) {
+    return '$code (waived)';
+  }
+
+  @override
+  String get continueToConfirm => 'Continue to confirmation';
+
+  @override
+  String get reviewFirstHint =>
+      'Check the total that will be debited. You will enter your credential on the next step.';
+
+  @override
+  String get quoteChargesNote =>
+      'The charge is the one your SACCO\'s fee schedule gives now. If it changes before you confirm, the transfer is refused and you get a new quote.';
+
+  @override
+  String get quoteExpiredBanner => 'This quote has expired. Nothing has moved.';
+
+  @override
+  String get phaseStepUp => 'Checking this phone\'s key…';
+
+  @override
+  String get phaseSigning => 'Signing with this phone\'s key…';
+
+  @override
+  String get phaseSubmitting => 'Sending to your SACCO…';
+
+  @override
+  String get phaseWait => 'Please wait…';
+
+  @override
+  String get problemNoSource => 'Choose the account to take money from.';
+
+  @override
+  String get problemNoDestination => 'Choose the account to send money to.';
+
+  @override
+  String get problemSameAccount => 'Choose two different accounts.';
+
+  @override
+  String get problemBadAmount =>
+      'Enter an amount with at most two decimals, for example 250.00.';
+
+  @override
+  String get problemZeroAmount => 'The amount must be more than zero.';
+
+  @override
+  String get problemSourceNotAllowed =>
+      'Money cannot be taken from this account.';
+
+  @override
+  String get problemDestinationNotAllowed =>
+      'Money cannot be sent to this account.';
+
+  @override
+  String get problemInsufficient =>
+      'The amount is more than the available balance of the account.';
+
+  @override
+  String get problemOverDailyLimit =>
+      'The amount is over what is left of your daily transfer limit.';
+
+  @override
+  String get problemReferenceTooLong =>
+      'The reference can have at most 140 characters.';
+
+  @override
+  String get statusPosted => 'Transfer completed';
+
+  @override
+  String get statusPendingApproval => 'Waiting for approval';
+
+  @override
+  String get statusSubmitted => 'Being processed';
+
+  @override
+  String get statusFailed => 'Transfer not completed';
+
+  @override
+  String get statusRejected => 'Transfer rejected';
+
+  @override
+  String get statusExpired => 'Transfer expired';
+
+  @override
+  String get statusReversed => 'Transfer reversed';
+
+  @override
+  String get statusQuoted => 'Not yet confirmed';
+
+  @override
+  String get statusUnknown => 'Status unknown';
+
+  @override
+  String get bodyPosted => 'Your SACCO has recorded this transfer.';
+
+  @override
+  String get bodyPendingApproval =>
+      'Your SACCO must approve this transfer first. No money has moved yet.';
+
+  @override
+  String get bodySubmitted =>
+      'Your SACCO received the transfer and is processing it. It is not confirmed as posted yet.';
+
+  @override
+  String get bodyFailed =>
+      'Your SACCO could not complete this transfer. No money has moved.';
+
+  @override
+  String get bodyRejected =>
+      'Your SACCO did not approve this transfer. No money has moved.';
+
+  @override
+  String get bodyExpired =>
+      'The transfer was not confirmed in time or was cancelled. No money has moved.';
+
+  @override
+  String get bodyReversed =>
+      'This transfer was posted and later reversed by your SACCO.';
+
+  @override
+  String get bodyQuoted =>
+      'This transfer has not been confirmed. No money has moved.';
+
+  @override
+  String get bodyUnknown =>
+      'The status is not one this app knows. Treat it as not completed and ask your SACCO.';
+
+  @override
+  String get failureInsufficient => 'The available balance was not enough.';
+
+  @override
+  String get failureRestricted =>
+      'One of the accounts is frozen or restricted.';
+
+  @override
+  String get failureNotActive => 'One of the accounts is not active.';
+
+  @override
+  String get failureLimit => 'A limit on the account was exceeded.';
+
+  @override
+  String get failurePolicy => 'The account\'s product rules do not allow it.';
+
+  @override
+  String get failureDaily => 'The daily transfer limit was reached.';
+
+  @override
+  String get failureCharges =>
+      'The charges changed after the quote. Get a new quote.';
+
+  @override
+  String get failureQuoteOutdated =>
+      'The quote did not state its charges. Get a new quote.';
+
+  @override
+  String get rejectionApprovalExpired => 'The approval request expired.';
+
+  @override
+  String get rejectionApprovalCancelled =>
+      'The approval request was cancelled.';
+
+  @override
+  String get flowQuoteMismatch =>
+      'The SACCO\'s answer did not match the transfer you asked for, so nothing was signed. Please try again.';
+
+  @override
+  String get flowCredentialRejected =>
+      'The confirmation was not accepted. Check your mobile credential and try again. Nothing has moved.';
+
+  @override
+  String get flowExpired =>
+      'This quote has expired. Nothing has moved. Get a new quote to continue.';
+
+  @override
+  String get flowSignFailed =>
+      'This phone could not sign with its key. Nothing has moved.';
+
+  @override
+  String get flowUnknownOutcome =>
+      'We could not confirm what happened to this transfer. Nothing will be sent again until its status is known. Check the status below.';
+
+  @override
+  String get flowStatusFailed =>
+      'The status could not be read right now. Try again in a moment. Do not start the transfer again until you have seen its status.';
+
+  @override
+  String get flowSessionEnded =>
+      'Your session ended before the outcome was known. Sign in and open Transfer history to see what happened. Do not repeat the transfer until you have checked.';
+
+  @override
+  String get flowNotSubmitted =>
+      'This transfer was not submitted and no money moved. You can confirm it again while the quote is valid.';
+
+  @override
+  String get unknownOutcomeTitle =>
+      'We are not sure this transfer went through';
+
+  @override
+  String get memberStatusActive => 'Active';
+
+  @override
+  String get memberStatusSuspended => 'Suspended';
+
+  @override
+  String get memberStatusExited => 'Exited';
+
+  @override
+  String get memberStatusDeceased => 'Deceased';
+
+  @override
+  String get memberStatusPending => 'Pending';
+
+  @override
+  String get memberStatusDormant => 'Dormant';
 }

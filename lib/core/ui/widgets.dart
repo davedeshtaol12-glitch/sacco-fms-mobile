@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../branding/branding.dart';
+import 'failure_text.dart';
 import '../network/api_exception.dart';
 import 'theme.dart';
 
@@ -35,12 +37,12 @@ class BrandMark extends StatelessWidget {
 }
 
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key, this.label = 'Loading'});
-  final String label;
+  const LoadingView({super.key, this.label});
+  final String? label;
   @override
   Widget build(BuildContext context) => Center(
         child: Semantics(
-          label: label,
+          label: label ?? AppLocalizations.of(context).loading,
           liveRegion: true,
           child: const Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
         ),
@@ -50,7 +52,9 @@ class LoadingView extends StatelessWidget {
 /// What to tell the member for a failure, and whether trying again can help.
 class FailureText {
   const FailureText._();
-  static String of(Object e) => e is ApiException ? e.message : 'Something went wrong. Please try again.';
+  /// The words for a failure in the member's language. Messages the app itself produces are translated; messages that come from the SACCO's API are translated when they carry a code the app knows and are otherwise shown as the SACCO sent them.
+  static String of(AppLocalizations l, Object e) => failureText(l, e);
+  static String ofContext(BuildContext c, Object e) => failureText(AppLocalizations.of(c), e);
   static bool retryable(Object e) => e is NetworkFailure || e is ServerFailure || e is UnavailableFailure;
 }
 
@@ -66,12 +70,12 @@ class ErrorView extends StatelessWidget {
       child: Padding(
         padding: Spacing.page,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(offline ? Icons.wifi_off : Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error, semanticLabel: offline ? 'No connection' : 'Error'),
+          Icon(offline ? Icons.wifi_off : Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error, semanticLabel: offline ? AppLocalizations.of(context).noConnectionLabel : AppLocalizations.of(context).errorLabel),
           const SizedBox(height: Spacing.md),
-          Semantics(liveRegion: true, child: Text(FailureText.of(error), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge)),
+          Semantics(liveRegion: true, child: Text(FailureText.of(AppLocalizations.of(context), error), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge)),
           if (onRetry != null && FailureText.retryable(error)) ...[
             const SizedBox(height: Spacing.md),
-            FilledButton.tonal(onPressed: onRetry, child: const Text('Try again')),
+            FilledButton.tonal(onPressed: onRetry, child: Text(AppLocalizations.of(context).tryAgain)),
           ],
         ]),
       ),
@@ -200,7 +204,7 @@ class _SecretFieldState extends State<SecretField> {
         decoration: InputDecoration(
           labelText: widget.label,
           suffixIcon: IconButton(
-            tooltip: _hide ? 'Show ${widget.label.toLowerCase()}' : 'Hide ${widget.label.toLowerCase()}',
+            tooltip: _hide ? AppLocalizations.of(context).showField(widget.label) : AppLocalizations.of(context).hideField(widget.label),
             icon: Icon(_hide ? Icons.visibility : Icons.visibility_off),
             onPressed: () => setState(() => _hide = !_hide),
           ),
@@ -224,7 +228,7 @@ class CodeField extends StatelessWidget {
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.headlineMedium?.copyWith(letterSpacing: 8),
         onFieldSubmitted: onSubmitted,
-        validator: (v) => (v ?? '').length == 6 ? null : 'Enter the 6-digit code',
-        decoration: const InputDecoration(labelText: 'One-time code', counterText: ''),
+        validator: (v) => (v ?? '').length == 6 ? null : AppLocalizations.of(context).codeInvalid,
+        decoration: InputDecoration(labelText: AppLocalizations.of(context).oneTimeCode, counterText: ''),
       );
 }

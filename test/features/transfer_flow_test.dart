@@ -26,6 +26,10 @@ class FakeRepo implements TransferRepository {
   DateTime expires = DateTime.now().add(const Duration(minutes: 2));
   String? quoteAmountOverride, quoteSourceNumberOverride, messageOverride;
 
+  /// The charge the "SACCO" quotes, in cents (0 = an explicit zero fee), and overrides for the figures it states.
+  int feeCents = 0;
+  int? totalOverrideCents, creditedOverrideCents;
+
   @override
   ApiClient get api => throw UnimplementedError();
   @override
@@ -41,13 +45,18 @@ class FakeRepo implements TransferRepository {
     if (quoteError != null) throw quoteError!;
     final ref = reference?.trim() ?? '';
     final shown = quoteAmountOverride ?? amount;
-    final msg = messageOverride ?? 'SACCO-MOBILE-V1|TXN|t|e|$deviceId|intent-1|TRANSFER|$sourceId|$destinationId|$amount|${TransferRules.sha256Hex(ref)}|nonce-1|${expires.millisecondsSinceEpoch ~/ 1000}';
+    final cents = TransferRules.parseCents(shown)!;
+    final total = totalOverrideCents ?? cents + feeCents, credited = creditedOverrideCents ?? cents;
+    final msg = messageOverride ?? 'SACCO-MOBILE-V2|TXN|t|e|$deviceId|intent-1|TRANSFER|$sourceId|$destinationId|$amount|${TransferRules.plain(feeCents)}|${TransferRules.plain(total)}|${TransferRules.plain(credited)}|${TransferRules.sha256Hex(ref)}|nonce-1|${expires.millisecondsSinceEpoch ~/ 1000}';
     return TransferQuote(
       intentId: 'intent-1',
       status: 'QUOTED',
       sourceAccountNumber: quoteSourceNumberOverride ?? (sourceId == 'a1' ? 'SAV-0001' : 'SAV-0002'),
       destinationAccountNumber: destinationId == 'a2' ? 'SAV-0002' : 'SAV-0001',
-      amount: Money.cents(TransferRules.parseCents(shown)!),
+      amount: Money.cents(cents),
+      fee: Money.cents(feeCents),
+      totalDebit: Money.cents(total),
+      amountCredited: Money.cents(credited),
       reference: ref.isEmpty ? null : ref,
       expiresAt: expires,
       message: msg,
@@ -143,6 +152,7 @@ void main() {
     flow.setReference(ref);
     await flow.requestQuote(opts());
     expect(st().stage, FlowStage.review, reason: st().error ?? '${st().problem}');
+    flow.acknowledge(); // the member has read the final debit and continues to the credential
   }
 
   group('quote', () {
@@ -191,7 +201,7 @@ void main() {
         f.setAmount('250.00');
         await f.requestQuote(opts());
         expect(c.read(transferFlowProvider).stage, FlowStage.form);
-        expect(c.read(transferFlowProvider).error, FlowMessages.quoteMismatch);
+        expect(c.read(transferFlowProvider).issue, FlowIssue.quoteMismatch);
         expect(repo.calls, ['quote', 'cancel:intent-1'], reason: 'the stray intent is cancelled and no key or step-up is used');
       }
     });
@@ -289,7 +299,7 @@ void main() {
       repo.confirmScript.add(const UnauthenticatedFailure('The confirmation is not valid'));
       await flow.confirm('wrong');
       expect(st().stage, FlowStage.review);
-      expect(st().error, FlowMessages.credentialRejected);
+      expect(st().issue, FlowIssue.credentialRejected);
       expect(repo.confirmCredentials, ['wrong'], reason: 'sent once');
       repo.confirmScript.add(tx('POSTED'));
       await flow.confirm('Sunrise-4829');
@@ -311,7 +321,7 @@ void main() {
       repo.confirmScript.add(const ForbiddenFailure('STEP_UP_REQUIRED: prove the device key'));
       await flow.confirm('Sunrise-4829');
       expect(st().stage, FlowStage.review);
-      expect(st().error, FlowMessages.stepUpExpired);
+      expect(st().issue, FlowIssue.stepUpExpired);
       expect(st().blocked, isFalse);
     });
 
@@ -352,9 +362,10 @@ void main() {
       flow.select(source: 'a1', destination: 'a2');
       flow.setAmount('10');
       await flow.requestQuote(opts());
+      flow.acknowledge();
       await flow.confirm('Sunrise-4829');
       expect(repo.calls, ['quote'], reason: 'no step-up, no signature, no confirmation');
-      expect(st().error, FlowMessages.expired);
+      expect(st().issue, FlowIssue.expired);
     });
 
     test('an already-submitted intent (409) is resolved by reading its status', () async {
@@ -399,7 +410,7 @@ void main() {
       repo.signError = StateError('no key');
       await flow.confirm('Sunrise-4829');
       expect(repo.calls, ['quote', 'stepUp', 'sign']);
-      expect(st().error, FlowMessages.signFailed);
+      expect(st().issue, FlowIssue.signFailed);
     });
 
     test('a text that names another device is never signed', () async {
@@ -407,7 +418,7 @@ void main() {
       repo.deviceId = 'some-other-device';
       await flow.confirm('Sunrise-4829');
       expect(repo.calls, ['quote', 'stepUp']);
-      expect(st().error, FlowMessages.quoteMismatch);
+      expect(st().issue, FlowIssue.quoteMismatch);
     });
   });
 
@@ -428,7 +439,7 @@ void main() {
       repo.statusScript.add(const NetworkFailure());
       await flow.confirm('Sunrise-4829');
       expect(st().stage, FlowStage.unknown);
-      expect(st().error, FlowMessages.statusFailed);
+      expect(st().issue, FlowIssue.statusFailed);
       flow.reset();
       expect(st().stage, FlowStage.unknown, reason: 'a new attempt is refused until the outcome is known');
       await flow.confirm('Sunrise-4829');
@@ -445,7 +456,7 @@ void main() {
       repo.statusScript.add(tx('QUOTED'));
       await flow.confirm('Sunrise-4829');
       expect(st().stage, FlowStage.review);
-      expect(st().error, FlowMessages.notSubmitted);
+      expect(st().issue, FlowIssue.notSubmitted);
       repo.confirmScript.add(tx('POSTED'));
       await flow.confirm('Sunrise-4829');
       expect(repo.calls.where((x) => x == 'quote').length, 1, reason: 'no new quote was requested');
@@ -457,7 +468,7 @@ void main() {
       repo.confirmScript.add(const SessionExpiredFailure());
       await flow.confirm('Sunrise-4829');
       expect(st().stage, FlowStage.unknown);
-      expect(st().error, FlowMessages.sessionEnded);
+      expect(st().issue, FlowIssue.sessionEnded);
       expect(repo.calls.where((x) => x.startsWith('confirm')).length, 1);
       expect(repo.calls.where((x) => x.startsWith('status')), isEmpty);
     });
@@ -499,11 +510,11 @@ void main() {
     });
 
     test('the text to sign is checked field by field', () {
-      final q = TransferQuote(intentId: 'i', status: 'QUOTED', sourceAccountNumber: 'S1', destinationAccountNumber: 'S2', amount: const Money.cents(1250), reference: 'r', expiresAt: DateTime.fromMillisecondsSinceEpoch(1800000000000, isUtc: true), message: 'SACCO-MOBILE-V1|TXN|t|e|d|i|TRANSFER|a1|a2|12.50|${TransferRules.sha256Hex('r')}|n|1800000000', nonce: 'n', note: '');
+      final q = TransferQuote(intentId: 'i', status: 'QUOTED', sourceAccountNumber: 'S1', destinationAccountNumber: 'S2', amount: const Money.cents(1250), reference: 'r', expiresAt: DateTime.fromMillisecondsSinceEpoch(1800000000000, isUtc: true), message: 'SACCO-MOBILE-V2|TXN|t|e|d|i|TRANSFER|a1|a2|12.50|2.00|14.50|12.50|${TransferRules.sha256Hex('r')}|n|1800000000', nonce: 'n', note: '', fee: const Money.cents(200), totalDebit: const Money.cents(1450), amountCredited: const Money.cents(1250));
       String? check(TransferQuote x, {String? device = 'd'}) => TransferRules.checkQuote(x, sourceId: 'a1', destinationId: 'a2', sourceNumber: 'S1', destinationNumber: 'S2', cents: 1250, reference: 'r', deviceId: device);
       expect(check(q), isNull);
       expect(check(q, device: 'x'), 'device');
-      TransferQuote with_(String message) => TransferQuote(intentId: 'i', status: 'QUOTED', sourceAccountNumber: 'S1', destinationAccountNumber: 'S2', amount: const Money.cents(1250), reference: 'r', expiresAt: q.expiresAt, message: message, nonce: 'n', note: '');
+      TransferQuote with_(String message) => TransferQuote(intentId: 'i', status: 'QUOTED', sourceAccountNumber: 'S1', destinationAccountNumber: 'S2', amount: const Money.cents(1250), fee: const Money.cents(200), totalDebit: const Money.cents(1450), amountCredited: const Money.cents(1250), reference: 'r', expiresAt: q.expiresAt, message: message, nonce: 'n', note: '');
       expect(check(with_(q.message.replaceFirst('|12.50|', '|12.51|'))), 'amount');
       expect(check(with_(q.message.replaceFirst('|a2|', '|a9|'))), 'accounts');
       expect(check(with_(q.message.replaceFirst('|TRANSFER|', '|WITHDRAW|'))), 'format');
@@ -512,6 +523,75 @@ void main() {
       expect(check(with_(q.message.replaceFirst('|1800000000', '|1800000001'))), 'expiry');
       expect(check(with_(q.message.replaceFirst(TransferRules.sha256Hex('r'), TransferRules.sha256Hex('other')))), 'reference');
       expect(check(with_('garbage')), 'format');
+      // the charge, the total and the amount credited are part of the signed text and must agree with the quote and with each other
+      expect(check(with_(q.message.replaceFirst('|2.00|', '|0.00|'))), 'charges');
+      expect(check(with_(q.message.replaceFirst('|14.50|', '|12.50|'))), 'charges');
+      final parts = q.message.split('|')..[12] = '99.00';
+      expect(check(with_(parts.join('|'))), 'charges');
+      TransferQuote figures(int fee, int total, int credited) => TransferQuote(intentId: 'i', status: 'QUOTED', sourceAccountNumber: 'S1', destinationAccountNumber: 'S2', amount: const Money.cents(1250), fee: Money.cents(fee), totalDebit: Money.cents(total), amountCredited: Money.cents(credited), reference: 'r', expiresAt: q.expiresAt, message: q.message, nonce: 'n', note: '');
+      expect(check(figures(200, 1400, 1250)), 'charges', reason: 'a total that is not the amount plus the charge');
+      expect(check(figures(200, 1450, 1200)), 'charges', reason: 'the destination must receive the amount');
+      expect(check(figures(-1, 1249, 1250)), 'charges', reason: 'a negative charge');
+    });
+  });
+
+  group('financial transparency', () {
+    test('a fee-bearing quote is reviewed, then the credential is asked for, and the SACCO\'s figures are what is signed', () async {
+      repo.feeCents = 575;
+      flow.select(source: 'a1', destination: 'a2');
+      flow.setAmount('250.00');
+      await flow.requestQuote(opts());
+      expect(st().stage, FlowStage.review);
+      expect(st().quote!.fee.cents, 575);
+      expect(st().quote!.totalDebit.cents, 25575);
+      expect(st().quote!.amountCredited.cents, 25000);
+      expect(st().reviewed, isFalse, reason: 'the final debit is shown before any credential is asked for');
+      await flow.confirm('Sunrise-4829');
+      expect(repo.calls, ['quote'], reason: 'confirming before reviewing sends nothing, not even a step-up');
+      flow.acknowledge();
+      expect(st().reviewed, isTrue);
+      repo.confirmScript.add(tx('POSTED'));
+      await flow.confirm('Sunrise-4829');
+      expect(repo.calls, ['quote', 'stepUp', 'sign', 'confirm:intent-1']);
+    });
+
+    test('a zero fee is stated explicitly as zero', () async {
+      await quoted();
+      expect(st().quote!.fee.cents, 0);
+      expect(st().quote!.fee.isZero, isTrue);
+      expect(st().quote!.totalDebit.cents, st().quote!.amount.cents);
+    });
+
+    test('a quote whose figures do not add up is never offered for confirmation', () async {
+      repo.feeCents = 500;
+      repo.totalOverrideCents = 25000; // the SACCO says the total is the amount, but states a charge
+      flow.select(source: 'a1', destination: 'a2');
+      flow.setAmount('250.00');
+      await flow.requestQuote(opts());
+      expect(st().stage, FlowStage.form);
+      expect(st().issue, FlowIssue.quoteMismatch);
+      expect(repo.calls, ['quote', 'cancel:intent-1']);
+    });
+
+    test('changing the details after the review withdraws the acknowledgement', () async {
+      await quoted();
+      flow.edit();
+      expect(st().reviewed, isFalse);
+      expect(st().stage, FlowStage.form);
+    });
+
+    test('a charge that changed after the quote ends as FAILED and nothing posts; only a new quote can continue', () async {
+      repo.feeCents = 500;
+      await quoted();
+      repo.confirmScript.add(const ConflictFailure('CHARGES_CHANGED: the charges changed after the quote'));
+      repo.statusScript.add(tx('FAILED', failure: 'CHARGES_CHANGED'));
+      await flow.confirm('Sunrise-4829');
+      expect(st().stage, FlowStage.result);
+      expect(st().result!.status, TransferStatus.failed);
+      expect(st().result!.failureCode, 'CHARGES_CHANGED');
+      expect(st().result!.status.movedMoney, isFalse);
+      flow.reset();
+      expect(st().stage, FlowStage.form, reason: 'a new attempt (a new quote) is allowed');
     });
   });
 }

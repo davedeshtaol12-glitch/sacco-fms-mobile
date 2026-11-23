@@ -93,7 +93,7 @@ class LoanDetailScreen extends ConsumerWidget {
           value: detail,
           onRetry: () => ref.invalidate(loanDetailProvider(loanId)),
           builder: (context, d) => Column(children: [
-            _Summary(d),
+            ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42), child: SingleChildScrollView(child: _Summary(d))),   // scrolls on its own at large text sizes
             Expanded(child: TabBarView(children: [_Schedule(loanId), _Repayments(loanId)])),
           ]),
         ),

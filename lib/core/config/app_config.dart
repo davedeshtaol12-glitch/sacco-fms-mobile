@@ -111,6 +111,10 @@ class AppConfig {
     } else if (uri.scheme != 'https') {
       throw ConfigException('apiBaseUrl must use https');
     }
+    // Member transfers are not released for production installations in this version: the module cannot be switched on in a production installation file, whatever the server allows.
+    if (env == AppEnvironment.production && Features.fromJson(json['features']).transfers) {
+      throw ConfigException('features.transfers must not be set in a production installation (member transfers are not released)');
+    }
     final tenant = (json['tenantCode'] as String?)?.trim() ?? '';
     if (!RegExp(r'^[A-Za-z0-9_-]{2,40}$').hasMatch(tenant)) throw ConfigException('tenantCode is missing or not valid');
     final b = json['branding'];

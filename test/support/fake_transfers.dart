@@ -13,6 +13,9 @@ class FakeTransferApi {
   bool enabled = true, keyAllowed = true;
   String keyBlockCode = 'KEY_NOT_ATTESTED', keyBlockMessage = 'KEY_NOT_ATTESTED: this phone\'s key has not been verified by the server. Banking views still work.';
   double dailyLimit = 5000, used = 0;
+
+  /// The charge the SACCO's fee schedule produces for a transfer (0 = an explicit zero). Changing it after a quote makes the confirmation refuse with CHARGES_CHANGED.
+  double fee = 0;
   final String good = 'Sunrise-4829';
 
   /// What a correct confirmation produces: POSTED, PENDING_APPROVAL, SUBMITTED, FAILED or REJECTED.
@@ -85,6 +88,9 @@ class FakeTransferApi {
       'confirmedAt': i['confirmed'] == true ? '2026-11-20T08:00:30Z' : null,
       'expiresAt': (i['expires'] as DateTime).toUtc().toIso8601String(),
       'sourceBalanceAfter': i['status'] == 'POSTED' ? _acc(i['src'] as String)['balance'] : null,
+      'fee': i['fee'],
+      'totalDebit': (i['amount'] as double) + (i['fee'] as double),
+      'amountCredited': i['amount'],
       'awaitingApproval': i['status'] == 'PENDING_APPROVAL',
       'failureCode': i['status'] == 'FAILED' ? failureCode : (i['status'] == 'REJECTED' ? 'APPROVAL_REJECTED' : null),
       'message': null,
@@ -94,7 +100,8 @@ class FakeTransferApi {
   String _message(String id, String deviceId) {
     final i = intents[id]!;
     final ref = (i['reference'] as String?) ?? '';
-    return 'SACCO-MOBILE-V1|TXN|tenant-1|enrol-1|$deviceId|$id|TRANSFER|${i['src']}|${i['dst']}|${(i['amount'] as double).toStringAsFixed(2)}|${TransferRules.sha256Hex(ref)}|${i['nonce']}|${(i['expires'] as DateTime).millisecondsSinceEpoch ~/ 1000}';
+    final amount = (i['amount'] as double), fee = (i['fee'] as double);
+    return 'SACCO-MOBILE-V2|TXN|tenant-1|enrol-1|$deviceId|$id|TRANSFER|${i['src']}|${i['dst']}|${amount.toStringAsFixed(2)}|${fee.toStringAsFixed(2)}|${(amount + fee).toStringAsFixed(2)}|${amount.toStringAsFixed(2)}|${TransferRules.sha256Hex(ref)}|${i['nonce']}|${(i['expires'] as DateTime).millisecondsSinceEpoch ~/ 1000}';
   }
 
   ResponseBody _err(int s, String m) => jsonBody(s, {'error': m, 'code': 'X', 'status': s, 'message': m});
@@ -132,10 +139,10 @@ class FakeTransferApi {
         if (v['src'] != src['id'] || v['dst'] != dst['id'] || v['amount'] != amount || v['reference'] != ref) return _err(409, 'That request id was used for different details');
         return jsonBody(200, _quote(prior.key, deviceId!));
       }
-      if (amount > (src['availableBalance'] as double)) return _err(400, 'Insufficient funds: the available balance is not enough');
+      if (amount + fee > (src['availableBalance'] as double)) return _err(400, 'Insufficient funds: the available balance is not enough');
       if (used + amount > dailyLimit) return _err(400, 'This transfer is over your daily mobile transfer limit');
       final id = 'i${++_intent}';
-      intents[id] = {'cid': cid, 'src': src['id'], 'dst': dst['id'], 'amount': amount, 'reference': ref, 'nonce': 'q-nonce-$id', 'expires': now().add(Duration(seconds: quoteSeconds)), 'status': 'QUOTED', 'confirmed': false};
+      intents[id] = {'cid': cid, 'src': src['id'], 'dst': dst['id'], 'amount': amount, 'reference': ref, 'fee': fee, 'nonce': 'q-nonce-$id', 'expires': now().add(Duration(seconds: quoteSeconds)), 'status': 'QUOTED', 'confirmed': false};
       intentOrder.add(id);
       return jsonBody(200, _quote(id, deviceId!));
     }
@@ -152,6 +159,11 @@ class FakeTransferApi {
       if (i['status'] != 'QUOTED') return _err(409, 'This transfer was already submitted');
       if (!now().isBefore(i['expires'] as DateTime)) return _err(410, 'This quote has expired');
       if (!await verify(_message(id, deviceId!), body['signature'] as String? ?? '') || body['credential'] != good) return _err(401, 'The confirmation is not valid');
+      if (i['fee'] != fee) {
+        i['status'] = 'FAILED';
+        failureCode = 'CHARGES_CHANGED';
+        return _err(409, 'CHARGES_CHANGED: the charges for this transfer changed after the quote was made; request a new quote');
+      }
       if (dropBeforeProcessing) throw DioException.connectionError(requestOptions: o, reason: 'dropped');
       i['confirmed'] = true;
       switch (outcome) {
@@ -159,7 +171,7 @@ class FakeTransferApi {
           i['status'] = 'POSTED';
           journalsPosted += 2;
           final amt = i['amount'] as double;
-          _acc(i['src'] as String)['balance'] = (_acc(i['src'] as String)['balance'] as double) - amt;
+          _acc(i['src'] as String)['balance'] = (_acc(i['src'] as String)['balance'] as double) - amt - (i['fee'] as double);
           _acc(i['src'] as String)['availableBalance'] = _acc(i['src'] as String)['balance'];
           _acc(i['dst'] as String)['balance'] = (_acc(i['dst'] as String)['balance'] as double) + amt;
           _acc(i['dst'] as String)['availableBalance'] = _acc(i['dst'] as String)['balance'];
@@ -193,7 +205,7 @@ class FakeTransferApi {
       final i = intents[id];
       if (i == null) return _err(404, 'Not found');
       if (i['status'] != 'POSTED') return _err(409, 'There is no receipt for a transfer that is not posted');
-      return jsonBody(200, {'receiptNumber': 'TX-${id.toUpperCase().padLeft(12, '0')}', 'type': 'TRANSFER', 'status': 'POSTED', 'amount': i['amount'], 'fee': 0.0, 'totalDebited': i['amount'], 'fromAccount': _acc(i['src'] as String)['accountNumber'], 'toAccount': _acc(i['dst'] as String)['accountNumber'], 'reference': i['reference'], 'transactionDate': '2026-11-20', 'postedAt': '2026-11-20T08:00:31Z', 'balanceAfter': _acc(i['src'] as String)['balance']});
+      return jsonBody(200, {'receiptNumber': 'TX-${id.toUpperCase().padLeft(12, '0')}', 'type': 'TRANSFER', 'status': 'POSTED', 'amount': i['amount'], 'fee': i['fee'], 'totalDebited': (i['amount'] as double) + (i['fee'] as double), 'fromAccount': _acc(i['src'] as String)['accountNumber'], 'toAccount': _acc(i['dst'] as String)['accountNumber'], 'reference': i['reference'], 'transactionDate': '2026-11-20', 'postedAt': '2026-11-20T08:00:31Z', 'balanceAfter': _acc(i['src'] as String)['balance']});
     }
     final st = RegExp(r'^/api/v1/mobile/transactions/([^/]+)$').firstMatch(p);
     if (st != null) {
@@ -213,6 +225,10 @@ class FakeTransferApi {
       'sourceAccountNumber': _acc(i['src'] as String)['accountNumber'],
       'destinationAccountNumber': _acc(i['dst'] as String)['accountNumber'],
       'amount': i['amount'],
+      'fee': i['fee'],
+      'totalDebit': (i['amount'] as double) + (i['fee'] as double),
+      'amountCredited': i['amount'],
+      'charges': (i['fee'] as double) == 0 ? [] : [{'code': 'TRF', 'fee': i['fee'], 'tax': 0.0, 'total': i['fee'], 'waived': false}],
       'reference': i['reference'],
       'expiresAt': (i['expires'] as DateTime).toUtc().toIso8601String(),
       'keyAlgorithmHint': 'ES256',

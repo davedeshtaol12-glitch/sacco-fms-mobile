@@ -56,20 +56,23 @@ class TransferRules {
   }
 
   /// Checks the quote against what the member selected and the text to sign against the quote, field by field, before anything is signed:
-  /// `SACCO-MOBILE-V1|TXN|tenant|enrollment|device|intent|TRANSFER|source|destination|amount|sha256(reference)|nonce|expiresAtEpochSeconds`.
+  /// `SACCO-MOBILE-V2|TXN|tenant|enrollment|device|intent|TRANSFER|source|destination|amount|fee|totalDebit|amountCredited|sha256(reference)|nonce|expiresAtEpochSeconds`.
   /// A mismatch means the response is not the transfer that was asked for, and the app refuses to sign. Returns a problem description, or null.
   static String? checkQuote(TransferQuote q, {required String sourceId, required String destinationId, required String sourceNumber, required String destinationNumber, required int cents, required String reference, String? deviceId}) {
     if (q.amount.cents != cents) return 'amount';
+    // the SACCO's figures must add up on their own terms: the destination receives the amount, and the source is debited exactly the amount plus the charge
+    if (q.fee.cents < 0 || q.amountCredited.cents != q.amount.cents || q.totalDebit.cents != q.amount.cents + q.fee.cents) return 'charges';
     if (q.sourceAccountNumber != sourceNumber || q.destinationAccountNumber != destinationNumber) return 'accounts';
     if ((q.reference ?? '') != reference.trim()) return 'reference';
     final p = q.message.split('|');
-    if (p.length != 13 || p[0] != 'SACCO-MOBILE-V1' || p[1] != 'TXN' || p[6] != 'TRANSFER') return 'format';
+    if (p.length != 16 || p[0] != 'SACCO-MOBILE-V2' || p[1] != 'TXN' || p[6] != 'TRANSFER') return 'format';
     if (p[5] != q.intentId) return 'intent';
     if (p[7] != sourceId || p[8] != destinationId) return 'accounts';
     if (parseCents(p[9]) != cents) return 'amount';
-    if (p[10] != sha256Hex(reference.trim())) return 'reference';
-    if (p[11] != q.nonce) return 'nonce';
-    if (p[12] != (q.expiresAt.millisecondsSinceEpoch ~/ 1000).toString()) return 'expiry';
+    if (parseCents(p[10]) != q.fee.cents || parseCents(p[11]) != q.totalDebit.cents || parseCents(p[12]) != q.amountCredited.cents) return 'charges';
+    if (p[13] != sha256Hex(reference.trim())) return 'reference';
+    if (p[14] != q.nonce) return 'nonce';
+    if (p[15] != (q.expiresAt.millisecondsSinceEpoch ~/ 1000).toString()) return 'expiry';
     if (deviceId != null && p[4] != deviceId) return 'device';
     return null;
   }

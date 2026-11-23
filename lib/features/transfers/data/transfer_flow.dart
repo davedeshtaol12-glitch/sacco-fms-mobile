@@ -35,6 +35,9 @@ enum FlowStage { form, quoting, review, confirming, result, unknown }
 
 enum ConfirmPhase { stepUp, signing, submitting }
 
+/// Problems the flow itself reports (as opposed to text the SACCO sent); the screens say them in the member's language.
+enum FlowIssue { quoteMismatch, credentialRejected, stepUpExpired, expired, signFailed, unknownOutcome, statusFailed, sessionEnded, notSubmitted }
+
 class TransferFlowState {
   const TransferFlowState({
     this.stage = FlowStage.form,
@@ -48,10 +51,12 @@ class TransferFlowState {
     this.phase,
     this.result,
     this.error,
+    this.issue,
     this.blocked = false,
     this.problem,
     this.checking = false,
     this.intentId,
+    this.reviewed = false,
   });
 
   final FlowStage stage;
@@ -64,6 +69,7 @@ class TransferFlowState {
   final ConfirmPhase? phase;
   final TransferTransaction? result;
   final String? error;
+  final FlowIssue? issue;
 
   /// The SACCO's server will not let this phone (or this installation) move money: no retry will help.
   final bool blocked;
@@ -72,6 +78,9 @@ class TransferFlowState {
 
   /// The intent whose outcome is being learned (stage unknown).
   final String? intentId;
+
+  /// The member has looked at the final debit and chosen to continue: only then is the credential asked for.
+  final bool reviewed;
 
   TransferFlowState copyWith({
     FlowStage? stage,
@@ -85,10 +94,12 @@ class TransferFlowState {
     ConfirmPhase? phase,
     TransferTransaction? result,
     String? error,
+    FlowIssue? issue,
     bool? blocked,
     TransferFormProblem? problem,
     bool? checking,
     String? intentId,
+    bool? reviewed,
     bool clearError = false,
     bool clearProblem = false,
     bool clearQuote = false,
@@ -107,29 +118,17 @@ class TransferFlowState {
         quote: clearQuote ? null : quote ?? this.quote,
         phase: clearPhase ? null : phase ?? this.phase,
         result: clearResult ? null : result ?? this.result,
-        error: clearError ? null : error ?? this.error,
+        error: error ?? (clearError ? null : this.error),
+        issue: issue ?? (clearError ? null : this.issue),
         blocked: blocked ?? this.blocked,
         problem: clearProblem ? null : problem ?? this.problem,
         checking: checking ?? this.checking,
         intentId: intentId ?? this.intentId,
+        reviewed: reviewed ?? this.reviewed,
       );
 
   @override
   String toString() => 'TransferFlowState[redacted]';
-}
-
-/// Words shown for failures the flow decides itself; the SACCO's own messages are shown as they come.
-class FlowMessages {
-  const FlowMessages._();
-  static const quoteMismatch = 'The SACCO\'s answer did not match the transfer you asked for, so nothing was signed. Please try again.';
-  static const credentialRejected = 'The confirmation was not accepted. Check your mobile credential and try again. Nothing has moved.';
-  static const stepUpExpired = 'The device check was not accepted. Please try again.';
-  static const expired = 'This quote has expired. Nothing has moved. Get a new quote to continue.';
-  static const signFailed = 'This phone could not sign with its key. Nothing has moved.';
-  static const unknownOutcome = 'We could not confirm what happened to this transfer. Nothing will be sent again until its status is known. Check the status below.';
-  static const statusFailed = 'The status could not be read right now. Try again in a moment. Do not start the transfer again until you have seen its status.';
-  static const sessionEnded = 'Your session ended before the outcome was known. Sign in and open Transfer history to see what happened. Do not repeat the transfer until you have checked.';
-  static const notSubmitted = 'This transfer was not submitted and no money moved. You can confirm it again while the quote is valid.';
 }
 
 class TransferFlow extends Notifier<TransferFlowState> {
@@ -172,10 +171,10 @@ class TransferFlow extends Notifier<TransferFlowState> {
       final bad = TransferRules.checkQuote(q, sourceId: src.id, destinationId: dst.id, sourceNumber: src.accountNumber, destinationNumber: dst.accountNumber, cents: cents, reference: ref);
       if (bad != null) {
         _cancelQuietly(q.intentId);
-        state = state.copyWith(stage: FlowStage.form, error: FlowMessages.quoteMismatch, clearRequest: true);
+        state = state.copyWith(stage: FlowStage.form, issue: FlowIssue.quoteMismatch, clearRequest: true);
         return;
       }
-      state = state.copyWith(stage: FlowStage.review, quote: q);
+      state = state.copyWith(stage: FlowStage.review, quote: q, reviewed: false);
     } on ApiException catch (e) {
       state = state.copyWith(stage: FlowStage.form, error: e.message, blocked: _isBlock(e));
     }
@@ -186,16 +185,22 @@ class TransferFlow extends Notifier<TransferFlowState> {
     final q = state.quote;
     if (state.stage != FlowStage.review) return;
     if (q != null) _cancelQuietly(q.intentId);
-    state = state.copyWith(stage: FlowStage.form, clearQuote: true, clearRequest: true, clearError: true);
+    state = state.copyWith(stage: FlowStage.form, clearQuote: true, clearRequest: true, clearError: true, reviewed: false);
+  }
+
+  /// The member has read the amount, the charge and the total that will be debited and continues to confirmation.
+  void acknowledge() {
+    if (state.stage != FlowStage.review || state.quote == null) return;
+    state = state.copyWith(reviewed: true, clearError: true);
   }
 
   /// Step 2: fresh device-key step-up, signature over the quote's exact text, then the confirmation with the credential. The credential is an argument only: it is not stored, logged or kept in state.
   /// The confirmation is sent **at most once per call and never repeated automatically**; whatever happens, the next move depends on the original intent's own status.
   Future<void> confirm(String credential) async {
     final q = state.quote;
-    if (q == null || state.stage != FlowStage.review || credential.isEmpty) return;
+    if (q == null || state.stage != FlowStage.review || !state.reviewed || credential.isEmpty) return;
     if (!DateTime.now().isBefore(q.expiresAt)) {
-      state = state.copyWith(error: FlowMessages.expired);
+      state = state.copyWith(issue: FlowIssue.expired);
       return;
     }
     state = state.copyWith(stage: FlowStage.confirming, phase: ConfirmPhase.stepUp, blocked: false, clearError: true);   // synchronous: a second tap finds the stage already changed
@@ -208,16 +213,16 @@ class TransferFlow extends Notifier<TransferFlowState> {
       final session = await _repo.stepUp();
       final bad = TransferRules.checkQuote(q, sourceId: src, destinationId: dst, sourceNumber: srcNo, destinationNumber: dstNo, cents: cents, reference: ref, deviceId: session.deviceId);
       if (bad != null) {
-        state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: FlowMessages.quoteMismatch);
+        state = state.copyWith(stage: FlowStage.review, clearPhase: true, issue: FlowIssue.quoteMismatch);
         return;
       }
       state = state.copyWith(phase: ConfirmPhase.signing);
       signature = await _repo.sign(q.message);
     } on ApiException catch (e) {
-      state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: _stepUpMessage(e), blocked: _isBlock(e));
+      state = state.copyWith(stage: FlowStage.review, clearPhase: true, clearError: true, error: e is UnauthenticatedFailure ? null : e.message, issue: e is UnauthenticatedFailure ? FlowIssue.stepUpExpired : null, blocked: _isBlock(e));
       return;
     } catch (_) {
-      state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: FlowMessages.signFailed);
+      state = state.copyWith(stage: FlowStage.review, clearPhase: true, issue: FlowIssue.signFailed);
       return;
     }
     state = state.copyWith(phase: ConfirmPhase.submitting);
@@ -233,13 +238,13 @@ class TransferFlow extends Notifier<TransferFlowState> {
     switch (e) {
       case UnauthenticatedFailure():
         if (e.message.toLowerCase().contains('not valid')) {
-          state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: FlowMessages.credentialRejected);
+          state = state.copyWith(stage: FlowStage.review, clearPhase: true, issue: FlowIssue.credentialRejected);
         } else {
           await _learn(id); // the session may have lapsed: read the intent (this call refreshes the session itself)
         }
       case ForbiddenFailure():
         if (e.message.startsWith('STEP_UP_REQUIRED')) {
-          state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: FlowMessages.stepUpExpired);
+          state = state.copyWith(stage: FlowStage.review, clearPhase: true, issue: FlowIssue.stepUpExpired);
         } else if (e.message.contains('another session')) {
           state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: e.message, blocked: true);
         } else {
@@ -252,9 +257,9 @@ class TransferFlow extends Notifier<TransferFlowState> {
       case ValidationFailure() || NotFoundFailure() || RateLimitedFailure():
         state = state.copyWith(stage: FlowStage.review, clearPhase: true, error: e.message);
       case SessionExpiredFailure():
-        state = state.copyWith(stage: FlowStage.unknown, clearPhase: true, intentId: id, error: FlowMessages.sessionEnded);
+        state = state.copyWith(stage: FlowStage.unknown, clearPhase: true, intentId: id, issue: FlowIssue.sessionEnded);
       case NetworkFailure() || ServerFailure() || TlsFailure() || UnavailableFailure():
-        state = state.copyWith(stage: FlowStage.unknown, clearPhase: true, intentId: id, error: FlowMessages.unknownOutcome);
+        state = state.copyWith(stage: FlowStage.unknown, clearPhase: true, intentId: id, issue: FlowIssue.unknownOutcome);
         await checkStatus();
     }
   }
@@ -265,9 +270,9 @@ class TransferFlow extends Notifier<TransferFlowState> {
     try {
       _apply(await _repo.status(id));
     } on SessionExpiredFailure {
-      state = state.copyWith(checking: false, error: FlowMessages.sessionEnded);
+      state = state.copyWith(checking: false, issue: FlowIssue.sessionEnded);
     } on ApiException {
-      state = state.copyWith(checking: false, error: FlowMessages.statusFailed);
+      state = state.copyWith(checking: false, issue: FlowIssue.statusFailed);
     }
   }
 
@@ -293,15 +298,13 @@ class TransferFlow extends Notifier<TransferFlowState> {
         // Not submitted: the same intent may be confirmed again, only while it is valid. Never a new intent.
         final q = state.quote;
         final live = q != null && DateTime.now().isBefore(q.expiresAt);
-        state = state.copyWith(stage: FlowStage.review, clearPhase: true, checking: false, error: live ? FlowMessages.notSubmitted : FlowMessages.expired);
+        state = state.copyWith(stage: FlowStage.review, clearPhase: true, checking: false, issue: live ? FlowIssue.notSubmitted : FlowIssue.expired);
       case TransferStatus.submitted || TransferStatus.pendingApproval || TransferStatus.posted || TransferStatus.failed || TransferStatus.rejected || TransferStatus.expired || TransferStatus.reversed || TransferStatus.unknown:
         state = state.copyWith(stage: FlowStage.result, result: t, clearPhase: true, checking: false, clearError: true, intentId: t.id);
     }
   }
 
   bool _isBlock(ApiException e) => e is ForbiddenFailure;
-
-  String _stepUpMessage(ApiException e) => e is UnauthenticatedFailure ? FlowMessages.stepUpExpired : e.message;
 
   void _cancelQuietly(String intentId) {
     _repo.cancel(intentId).catchError((Object _) {});

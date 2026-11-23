@@ -73,8 +73,10 @@ class _Body extends ConsumerWidget {
       if (feat.savings)
         Card(
           color: s.primaryContainer,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Semantics(
                 label: '${l.totalSavings}: ${f.m(d.totals.savingsBalance)}',
@@ -82,7 +84,7 @@ class _Body extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(l.totalSavings, style: t.textTheme.bodyMedium?.copyWith(color: s.onPrimaryContainer)),
                   const SizedBox(height: 4),
-                  Text(f.m(d.totals.savingsBalance), style: t.textTheme.headlineMedium?.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w700)),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(f.m(d.totals.savingsBalance), style: t.textTheme.displaySmall?.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800, letterSpacing: -0.5))),
                 ]),
               ),
               Text(l.accountsCount(d.accounts.length), style: t.textTheme.bodySmall?.copyWith(color: s.onPrimaryContainer)),

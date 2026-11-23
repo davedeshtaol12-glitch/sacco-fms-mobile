@@ -101,7 +101,7 @@ class _DetailState extends ConsumerState<AccountDetailScreen> {
           AsyncBody<SavingsAccount>(
             value: account,
             onRetry: () => ref.invalidate(accountProvider(widget.accountId)),
-            builder: (context, a) => SizedBox(height: a.hasHold ? 210 : 190, child: AccountCard(a, onTap: () {})),
+            builder: (context, a) => AccountCard(a, onTap: () {}),
           ),
           SectionHeader(l.transactions),
           Wrap(spacing: 8, children: [
@@ -122,7 +122,7 @@ class _DetailState extends ConsumerState<AccountDetailScreen> {
           if (txns.error != null && txns.items.isEmpty) SizedBox(height: 240, child: ErrorView(error: txns.error!, onRetry: () => ref.read(transactionsProvider(key).notifier).refresh())),
           if (!txns.loading && txns.error == null && rows.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(txns.items.isEmpty ? l.noTransactionsInPeriod : l.noTransactionsForFilter, textAlign: TextAlign.center, style: t.textTheme.bodyMedium)),
           if (rows.isNotEmpty) Card(child: Column(children: [for (final x in rows) TransactionTile(x)])),
-          if (txns.error != null && txns.items.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: InlineBanner(message: FailureText.of(txns.error!))),
+          if (txns.error != null && txns.items.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: InlineBanner(message: FailureText.ofContext(context, txns.error!))),
           if (txns.hasMore && txns.items.isNotEmpty)
             Padding(padding: const EdgeInsets.only(top: 12), child: OutlinedButton(onPressed: txns.loading ? null : () => ref.read(transactionsProvider(key).notifier).loadMore(), child: txns.loading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l.loadMore))),
         ]),

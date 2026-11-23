@@ -48,7 +48,7 @@ class ProfileScreen extends ConsumerWidget {
               if (p.branchName != null) ListTile(leading: const Icon(Icons.apartment_outlined), title: Text(l.branch), subtitle: Text(p.branchName!)),
               if (p.joinedOn != null) ListTile(leading: const Icon(Icons.event_outlined), title: Text(l.memberSince), subtitle: Text(f.dates.date(p.joinedOn!))),
               if (p.maskedNationalId != null) ListTile(leading: const Icon(Icons.fingerprint), title: Text(l.nationalId), subtitle: Text(p.maskedNationalId!)),
-              ListTile(leading: const Icon(Icons.verified_user_outlined), title: Text(l.membershipStatus), subtitle: Text(p.status)),
+              ListTile(leading: const Icon(Icons.verified_user_outlined), title: Text(l.membershipStatus), subtitle: Text(memberStatusLabel(l, p.status))),
             ]),
           ),
           SectionHeader(l.contactDetails),
@@ -73,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                         await ref.read(financeRepositoryProvider).cancelUpdate(u.id);
                         ref.invalidate(financeProfileProvider);
                       } on ApiException catch (e) {
-                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.ofContext(context, e))));
                       }
                     },
                     child: Text(l.withdraw),
@@ -86,6 +86,8 @@ class ProfileScreen extends ConsumerWidget {
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(l.noLinkedAccounts)))
           else
             Card(child: Column(children: [for (final a in p.linkedAccounts) ListTile(leading: const Icon(Icons.link), title: Text(a.alias ?? a.accountNumber), subtitle: a.alias == null ? null : Text(a.accountNumber))])),
+          SectionHeader(l.language),
+          const Card(child: _LanguageTile()),
           SectionHeader(l.security),
           Card(
             child: Column(children: [
@@ -105,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
                     await ref.read(authRepositoryProvider).logoutEverywhere();
                     ref.read(authControllerProvider.notifier).ended();
                   } on ApiException catch (e) {
-                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.ofContext(context, e))));
                   }
                 },
               ),
@@ -115,6 +117,37 @@ class ProfileScreen extends ConsumerWidget {
           OutlinedButton.icon(icon: const Icon(Icons.logout), label: Text(l.signOut), onPressed: () => ref.read(authControllerProvider.notifier).signOut()),
         ]),
       ),
+    );
+  }
+}
+
+/// The language choice: the phone's language, English or Amharic. Takes effect at once and is remembered.
+class _LanguageTile extends ConsumerWidget {
+  const _LanguageTile();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = tr(context);
+    final current = ref.watch(localeControllerProvider)?.languageCode;
+    final name = switch (current) { 'en' => l.languageEnglish, 'am' => l.languageAmharic, _ => l.languageSystem };
+    return ListTile(
+      leading: const Icon(Icons.translate),
+      title: Text(l.language),
+      subtitle: Text(name),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<String>(
+          context: context,
+          builder: (c) => SimpleDialog(title: Text(l.language), children: [
+            RadioGroup<String?>(
+              groupValue: current,
+              onChanged: (v) => Navigator.pop(c, v ?? 'system'),
+              child: Column(children: [for (final o in [(null, l.languageSystem), ('en', l.languageEnglish), ('am', l.languageAmharic)]) RadioListTile<String?>(value: o.$1, title: Text(o.$2))]),
+            ),
+          ]),
+        );
+        if (picked == null) return;
+        await ref.read(localeControllerProvider.notifier).choose(picked == 'system' ? null : picked);
+      },
     );
   }
 }
@@ -180,7 +213,7 @@ class _SheetState extends ConsumerState<UpdateRequestSheet> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context).requestSent)));
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = FailureText.of(e));
+      if (mounted) setState(() => _error = FailureText.ofContext(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -241,3 +274,6 @@ class _KeyProtectionTile extends ConsumerWidget {
     );
   }
 }
+
+/// The member's status as the SACCO recorded it, in the member's language (an unknown code is shown as sent).
+String memberStatusLabel(dynamic l, String s) => switch (s) { 'ACTIVE' => l.memberStatusActive, 'SUSPENDED' => l.memberStatusSuspended, 'EXITED' => l.memberStatusExited, 'DECEASED' => l.memberStatusDeceased, 'PENDING' => l.memberStatusPending, 'DORMANT' => l.memberStatusDormant, _ => s };

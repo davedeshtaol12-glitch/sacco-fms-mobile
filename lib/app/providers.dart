@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
@@ -56,3 +57,41 @@ class DataEpoch extends Notifier<int> {
 }
 
 final dataEpochProvider = NotifierProvider<DataEpoch, int>(DataEpoch.new);
+
+/// The member's own choice of language (null = follow the phone, falling back to the SACCO's default). It is a preference, not a secret; it is kept next to the other app state
+/// and survives sign-out, so the sign-in screens speak the member's language.
+class LocaleController extends Notifier<Locale?> {
+  static const _key = 'ui.locale';
+  static const supported = ['en', 'am'];
+
+  @override
+  Locale? build() {
+    Future.microtask(_load);
+    return null;
+  }
+
+  Future<void> _load() async {
+    try {
+      final v = await ref.read(secureStoreProvider).read(_key);
+      if (v != null && supported.contains(v)) state = Locale(v);
+    } catch (_) {
+      // an unreadable preference means "follow the phone"
+    }
+  }
+
+  /// [code] is `en`, `am` or null for the phone's language.
+  Future<void> choose(String? code) async {
+    state = code == null ? null : Locale(code);
+    try {
+      if (code == null) {
+        await ref.read(secureStoreProvider).delete(_key);
+      } else {
+        await ref.read(secureStoreProvider).write(_key, code);
+      }
+    } catch (_) {
+      // the choice still applies for this run
+    }
+  }
+}
+
+final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(LocaleController.new);

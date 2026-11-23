@@ -32,6 +32,7 @@ class _SaccoAppState extends ConsumerState<SaccoApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(b),
       darkTheme: AppTheme.build(b, brightness: Brightness.dark),
+      locale: ref.watch(localeControllerProvider),
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => AppLockHost(child: child ?? const SizedBox()),
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],

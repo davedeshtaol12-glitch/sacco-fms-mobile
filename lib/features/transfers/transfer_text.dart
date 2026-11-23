@@ -1,108 +1,96 @@
-import '../../core/format/money.dart';
-import 'data/transfer_flow.dart' show ConfirmPhase;
+import '../../core/ui/failure_text.dart';
+import '../../l10n/app_localizations.dart';
+import 'data/transfer_flow.dart';
 import 'data/transfer_models.dart';
 import 'data/transfer_rules.dart';
 
-/// Every word of the transfer screens, in one place. English only for now (the app's Amharic translation is a separate open item); moving these into the ARB files changes no behaviour.
+/// Every transfer message in the member's language. Messages the flow itself decides are enums (see [FlowIssue]); text from the SACCO's API is translated when it carries a known code
+/// and otherwise shown as sent.
 class TransferText {
   const TransferText._();
-  static const title = 'Transfer between my accounts';
-  static const entry = 'Transfer between my accounts';
-  static const history = 'Transfer history';
-  static const from = 'From account';
-  static const to = 'To account';
-  static const amount = 'Amount (ETB)';
-  static const reference = 'Reference (optional)';
-  static const review = 'Review transfer';
-  static const confirm = 'Confirm transfer';
-  static const edit = 'Change details';
-  static const newQuote = 'Get a new quote';
-  static const credential = 'Your mobile credential';
-  static const checkStatus = 'Check status';
-  static const refresh = 'Refresh';
-  static const done = 'Done';
-  static const newTransfer = 'Make another transfer';
-  static const viewReceipt = 'View receipt';
-  static const notAvailableTitle = 'Transfers are not available';
-  static const notAvailableMessage = 'Your SACCO has not switched on transfers from the app.';
-  static const phoneBlockedTitle = 'Transfers are not available from this phone';
-  static const noEligible = 'You need at least two active savings accounts that allow this transfer.';
-  static const feesNote = 'Any fee is decided by your SACCO when the transfer is posted. The receipt shows the total debited.';
-  static const nothingMovedYet = 'Nothing has moved yet. Money moves only after you confirm.';
-  static const dailyLimit = 'Daily transfer limit';
-  static const usedToday = 'Used today';
-  static const remainingToday = 'Remaining today';
-  static const available = 'Available';
-  static const expiresAt = 'Valid until';
-  static const receiptNumber = 'Receipt number';
-  static const referenceLabel = 'Reference';
-  static const balanceAfter = 'Balance after transfer';
-  static const totalDebited = 'Total debited';
-  static const fee = 'Fee';
-  static const emptyHistoryTitle = 'No transfers yet';
-  static const emptyHistoryMessage = 'Transfers you make between your own accounts appear here, including those waiting for approval.';
-  static const loadMore = 'Load more';
 
-  static String phase(ConfirmPhase? p) => switch (p) {
-        ConfirmPhase.stepUp => 'Checking this phone\'s key…',
-        ConfirmPhase.signing => 'Signing with this phone\'s key…',
-        ConfirmPhase.submitting => 'Sending to your SACCO…',
-        null => 'Please wait…',
+  static String phase(AppLocalizations l, ConfirmPhase? p) => switch (p) {
+        ConfirmPhase.stepUp => l.phaseStepUp,
+        ConfirmPhase.signing => l.phaseSigning,
+        ConfirmPhase.submitting => l.phaseSubmitting,
+        null => l.phaseWait,
       };
 
-  static String problem(TransferFormProblem p) => switch (p) {
-        TransferFormProblem.noSource => 'Choose the account to take money from.',
-        TransferFormProblem.noDestination => 'Choose the account to send money to.',
-        TransferFormProblem.sameAccount => 'Choose two different accounts.',
-        TransferFormProblem.badAmount => 'Enter an amount with at most two decimals, for example 250.00.',
-        TransferFormProblem.zeroAmount => 'The amount must be more than zero.',
-        TransferFormProblem.sourceNotAllowed => 'Money cannot be taken from this account.',
-        TransferFormProblem.destinationNotAllowed => 'Money cannot be sent to this account.',
-        TransferFormProblem.insufficient => 'The amount is more than the available balance of the account.',
-        TransferFormProblem.overDailyLimit => 'The amount is over what is left of your daily transfer limit.',
-        TransferFormProblem.referenceTooLong => 'The reference can have at most 140 characters.',
+  static String problem(AppLocalizations l, TransferFormProblem p) => switch (p) {
+        TransferFormProblem.noSource => l.problemNoSource,
+        TransferFormProblem.noDestination => l.problemNoDestination,
+        TransferFormProblem.sameAccount => l.problemSameAccount,
+        TransferFormProblem.badAmount => l.problemBadAmount,
+        TransferFormProblem.zeroAmount => l.problemZeroAmount,
+        TransferFormProblem.sourceNotAllowed => l.problemSourceNotAllowed,
+        TransferFormProblem.destinationNotAllowed => l.problemDestinationNotAllowed,
+        TransferFormProblem.insufficient => l.problemInsufficient,
+        TransferFormProblem.overDailyLimit => l.problemOverDailyLimit,
+        TransferFormProblem.referenceTooLong => l.problemReferenceTooLong,
       };
 
-  static String statusTitle(TransferStatus s) => switch (s) {
-        TransferStatus.posted => 'Transfer completed',
-        TransferStatus.pendingApproval => 'Waiting for approval',
-        TransferStatus.submitted => 'Being processed',
-        TransferStatus.failed => 'Transfer not completed',
-        TransferStatus.rejected => 'Transfer rejected',
-        TransferStatus.expired => 'Transfer expired',
-        TransferStatus.reversed => 'Transfer reversed',
-        TransferStatus.quoted => 'Not yet confirmed',
-        TransferStatus.unknown => 'Status unknown',
+  static String issue(AppLocalizations l, FlowIssue i) => switch (i) {
+        FlowIssue.quoteMismatch => l.flowQuoteMismatch,
+        FlowIssue.credentialRejected => l.flowCredentialRejected,
+        FlowIssue.stepUpExpired => l.srvStepUp,
+        FlowIssue.expired => l.flowExpired,
+        FlowIssue.signFailed => l.flowSignFailed,
+        FlowIssue.unknownOutcome => l.flowUnknownOutcome,
+        FlowIssue.statusFailed => l.flowStatusFailed,
+        FlowIssue.sessionEnded => l.flowSessionEnded,
+        FlowIssue.notSubmitted => l.flowNotSubmitted,
+      };
+
+  /// The message to show for the flow's current problem, whichever kind it is, or null.
+  static String? message(AppLocalizations l, TransferFlowState s) {
+    if (s.issue != null) return issue(l, s.issue!);
+    final e = s.error;
+    if (e == null) return null;
+    return serverText(l, e) ?? e;
+  }
+
+  static String statusTitle(AppLocalizations l, TransferStatus s) => switch (s) {
+        TransferStatus.posted => l.statusPosted,
+        TransferStatus.pendingApproval => l.statusPendingApproval,
+        TransferStatus.submitted => l.statusSubmitted,
+        TransferStatus.failed => l.statusFailed,
+        TransferStatus.rejected => l.statusRejected,
+        TransferStatus.expired => l.statusExpired,
+        TransferStatus.reversed => l.statusReversed,
+        TransferStatus.quoted => l.statusQuoted,
+        TransferStatus.unknown => l.statusUnknown,
       };
 
   /// What each state means for the member's money, in plain words. Only POSTED and REVERSED say money moved.
-  static String statusBody(TransferTransaction t) => switch (t.status) {
-        TransferStatus.posted => 'Your SACCO has recorded this transfer.',
-        TransferStatus.pendingApproval => 'Your SACCO must approve this transfer first. No money has moved yet.',
-        TransferStatus.submitted => 'Your SACCO received the transfer and is processing it. It is not confirmed as posted yet.',
-        TransferStatus.failed => 'Your SACCO could not complete this transfer. No money has moved. ${failureReason(t.failureCode)}'.trim(),
-        TransferStatus.rejected => 'Your SACCO did not approve this transfer. No money has moved. ${rejectionReason(t.failureCode)}'.trim(),
-        TransferStatus.expired => 'The transfer was not confirmed in time or was cancelled. No money has moved.',
-        TransferStatus.reversed => 'This transfer was posted and later reversed by your SACCO.',
-        TransferStatus.quoted => 'This transfer has not been confirmed. No money has moved.',
-        TransferStatus.unknown => 'The status is not one this app knows. Treat it as not completed and ask your SACCO.',
+  static String statusBody(AppLocalizations l, TransferTransaction t) => switch (t.status) {
+        TransferStatus.posted => l.bodyPosted,
+        TransferStatus.pendingApproval => l.bodyPendingApproval,
+        TransferStatus.submitted => l.bodySubmitted,
+        TransferStatus.failed => _join(l.bodyFailed, failureReason(l, t.failureCode)),
+        TransferStatus.rejected => _join(l.bodyRejected, rejectionReason(l, t.failureCode)),
+        TransferStatus.expired => l.bodyExpired,
+        TransferStatus.reversed => l.bodyReversed,
+        TransferStatus.quoted => l.bodyQuoted,
+        TransferStatus.unknown => l.bodyUnknown,
       };
 
-  static String failureReason(String? code) => switch (code) {
-        'INSUFFICIENT_FUNDS' => 'The available balance was not enough.',
-        'ACCOUNT_RESTRICTED' => 'One of the accounts is frozen or restricted.',
-        'ACCOUNT_NOT_ACTIVE' => 'One of the accounts is not active.',
-        'LIMIT_EXCEEDED' => 'A limit on the account was exceeded.',
-        'PRODUCT_POLICY' => 'The account\'s product rules do not allow it.',
-        'DAILY_LIMIT' => 'The daily transfer limit was reached.',
-        _ => '',
+  static String _join(String a, String? b) => b == null || b.isEmpty ? a : '$a $b';
+
+  static String? failureReason(AppLocalizations l, String? code) => switch (code) {
+        'INSUFFICIENT_FUNDS' => l.failureInsufficient,
+        'ACCOUNT_RESTRICTED' => l.failureRestricted,
+        'ACCOUNT_NOT_ACTIVE' => l.failureNotActive,
+        'LIMIT_EXCEEDED' => l.failureLimit,
+        'PRODUCT_POLICY' => l.failurePolicy,
+        'DAILY_LIMIT' => l.failureDaily,
+        'CHARGES_CHANGED' => l.failureCharges,
+        'QUOTE_OUTDATED' => l.failureQuoteOutdated,
+        _ => null,
       };
 
-  static String rejectionReason(String? code) => switch (code) {
-        'APPROVAL_EXPIRED' => 'The approval request expired.',
-        'APPROVAL_CANCELLED' => 'The approval request was cancelled.',
-        _ => '',
+  static String? rejectionReason(AppLocalizations l, String? code) => switch (code) {
+        'APPROVAL_EXPIRED' => l.rejectionApprovalExpired,
+        'APPROVAL_CANCELLED' => l.rejectionApprovalCancelled,
+        _ => null,
       };
-
-  static String listTitle(TransferTransaction t, MoneyFormat m) => '${m.format(t.amount)}  ·  ${statusTitle(t.status)}';
 }

@@ -27,10 +27,10 @@ class NotificationsScreen extends ConsumerWidget {
               try {
                 await ctl.markAllRead();
               } on ApiException catch (e) {
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.of(e))));
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FailureText.ofContext(context, e))));
               }
             },
-            child: Text(l.markAllRead),
+            child: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4), child: Text(l.markAllRead, maxLines: 3, textAlign: TextAlign.center)),
           ),
       ]),
       body: Builder(builder: (context) {

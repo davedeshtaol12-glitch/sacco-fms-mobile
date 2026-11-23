@@ -21,6 +21,9 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(48, 48))),
       cardTheme: CardThemeData(elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: scheme.outlineVariant)), margin: EdgeInsets.zero),
+      listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4), minVerticalPadding: 8),
+      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), side: BorderSide(color: scheme.outlineVariant)),
+      textTheme: Typography.material2021().black.apply(displayColor: scheme.onSurface, bodyColor: scheme.onSurface).copyWith(titleLarge: const TextStyle(fontWeight: FontWeight.w700), titleMedium: const TextStyle(fontWeight: FontWeight.w600), headlineSmall: const TextStyle(fontWeight: FontWeight.w700)),
       navigationBarTheme: NavigationBarThemeData(labelBehavior: NavigationDestinationLabelBehavior.alwaysShow, height: 72, indicatorColor: scheme.primaryContainer),
     );
   }

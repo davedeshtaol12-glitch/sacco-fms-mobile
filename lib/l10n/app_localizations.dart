@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_am.dart';
 import 'app_localizations_en.dart';
 
 // ignore_for_file: type=lint
@@ -92,7 +93,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('am'),
+    Locale('en'),
+  ];
 
   /// No description provided for @navHome.
   ///
@@ -1269,6 +1273,1320 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @noConnectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get noConnectionLabel;
+
+  /// No description provided for @errorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errorLabel;
+
+  /// No description provided for @loadingStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get loadingStarting;
+
+  /// No description provided for @showField.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {label}'**
+  String showField(String label);
+
+  /// No description provided for @hideField.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {label}'**
+  String hideField(String label);
+
+  /// No description provided for @failNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to your SACCO. Check your internet and try again.'**
+  String get failNetwork;
+
+  /// No description provided for @failTls.
+  ///
+  /// In en, this message translates to:
+  /// **'A secure connection to your SACCO could not be made.'**
+  String get failTls;
+
+  /// No description provided for @failUnauthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid credentials'**
+  String get failUnauthenticated;
+
+  /// No description provided for @failForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not allowed.'**
+  String get failForbidden;
+
+  /// No description provided for @failNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found.'**
+  String get failNotFound;
+
+  /// No description provided for @failValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check what you entered.'**
+  String get failValidation;
+
+  /// No description provided for @failConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This conflicts with something already on record.'**
+  String get failConflict;
+
+  /// No description provided for @failRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get failRateLimited;
+
+  /// No description provided for @failUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile banking is not available from your SACCO right now.'**
+  String get failUnavailable;
+
+  /// No description provided for @failGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This has expired.'**
+  String get failGone;
+
+  /// No description provided for @failServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong at your SACCO. Please try again later.'**
+  String get failServer;
+
+  /// No description provided for @failSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get failSessionExpired;
+
+  /// No description provided for @srvKeyNotAttested.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s key has not been verified by your SACCO, so money cannot be moved from it. Banking views still work.'**
+  String get srvKeyNotAttested;
+
+  /// No description provided for @srvKeyNotHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s key is not protected by secure hardware, so money cannot be moved from it. Banking views still work.'**
+  String get srvKeyNotHardware;
+
+  /// No description provided for @srvAttestationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s hardware verification has expired. Register this phone again. Banking views still work.'**
+  String get srvAttestationExpired;
+
+  /// No description provided for @srvAttestationRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s verification was revoked. Register this phone again or use another phone. Banking views still work.'**
+  String get srvAttestationRevoked;
+
+  /// No description provided for @srvAttestationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO did not accept this phone\'s hardware verification, so money cannot be moved from it. Banking views still work.'**
+  String get srvAttestationRejected;
+
+  /// No description provided for @srvAttestationApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was verified for an app your SACCO no longer accepts. Register this phone again with the current app.'**
+  String get srvAttestationApp;
+
+  /// No description provided for @srvIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfers from iPhones are not available yet. Banking views still work.'**
+  String get srvIos;
+
+  /// No description provided for @srvChargesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The charges for this transfer changed after the quote was made, so nothing was done. Get a new quote.'**
+  String get srvChargesChanged;
+
+  /// No description provided for @srvQuoteOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote does not state its charges, so it cannot be confirmed. Get a new quote.'**
+  String get srvQuoteOutdated;
+
+  /// No description provided for @srvStepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The device check was not accepted. Please try again.'**
+  String get srvStepUp;
+
+  /// No description provided for @srvInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount, with any charges, is more than the account can pay.'**
+  String get srvInsufficient;
+
+  /// No description provided for @srvDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer is over your daily transfer limit.'**
+  String get srvDailyLimit;
+
+  /// No description provided for @srvTransfersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers are not enabled.'**
+  String get srvTransfersOff;
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Member banking'**
+  String get welcomeTagline;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @enrolAsMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrol as a member'**
+  String get enrolAsMember;
+
+  /// No description provided for @useThisPhoneExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this phone for my existing account'**
+  String get useThisPhoneExisting;
+
+  /// No description provided for @forgotOrLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot my credential or lost my phone'**
+  String get forgotOrLost;
+
+  /// No description provided for @needHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help? {contacts}'**
+  String needHelp(String contacts);
+
+  /// No description provided for @noteDeviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was removed from your account. Use your member number and phone to enrol again, or recover your account.'**
+  String get noteDeviceRemoved;
+
+  /// No description provided for @noteLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You have signed out.'**
+  String get noteLoggedOut;
+
+  /// No description provided for @memberNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Member number'**
+  String get memberNumber;
+
+  /// No description provided for @enterMemberNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your member number'**
+  String get enterMemberNumber;
+
+  /// No description provided for @credentialPinPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential (PIN or password)'**
+  String get credentialPinPassword;
+
+  /// No description provided for @enterCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your credential'**
+  String get enterCredential;
+
+  /// No description provided for @forgotCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot my credential'**
+  String get forgotCredential;
+
+  /// No description provided for @newPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a new phone'**
+  String get newPhone;
+
+  /// No description provided for @signInRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The member number or credential is not correct. After several wrong attempts sign-in locks for a while.'**
+  String get signInRefused;
+
+  /// No description provided for @flowRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover my account'**
+  String get flowRecoveryTitle;
+
+  /// No description provided for @flowNewDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this phone'**
+  String get flowNewDeviceTitle;
+
+  /// No description provided for @otpIntroCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your member number and credential. We will send a one-time code to the phone number your SACCO has on file.'**
+  String get otpIntroCredential;
+
+  /// No description provided for @otpIntroPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your member number and the phone number your SACCO has on file. We will send a one-time code to that phone.'**
+  String get otpIntroPhone;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @devOtpBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Development installation: one-time codes are NOT sent by SMS. They are written to the SACCO API\'s development outbox for testers.'**
+  String get devOtpBanner;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @otpSentInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to the phone number your SACCO has on file. It works once and expires soon.'**
+  String get otpSentInfo;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @sendNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get sendNewCode;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get codeInvalid;
+
+  /// No description provided for @oneTimeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get oneTimeCode;
+
+  /// No description provided for @credMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {n} characters (your SACCO may require more)'**
+  String credMinLength(int n);
+
+  /// No description provided for @credMaxLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 64 characters'**
+  String get credMaxLength;
+
+  /// No description provided for @setNewCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new credential'**
+  String get setNewCredential;
+
+  /// No description provided for @chooseCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your credential'**
+  String get chooseCredential;
+
+  /// No description provided for @credentialAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your credential is a PIN or password you will use with this phone to sign in. Do not use your phone number, member number or a simple pattern like 12345678.'**
+  String get credentialAdvice;
+
+  /// No description provided for @newCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'New credential'**
+  String get newCredential;
+
+  /// No description provided for @credentialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential'**
+  String get credentialLabel;
+
+  /// No description provided for @repeatCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat credential'**
+  String get repeatCredential;
+
+  /// No description provided for @entriesDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two entries do not match'**
+  String get entriesDontMatch;
+
+  /// No description provided for @resetAndAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset and add this phone'**
+  String get resetAndAddPhone;
+
+  /// No description provided for @finishEnrolment.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish enrolment'**
+  String get finishEnrolment;
+
+  /// No description provided for @semWaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get semWaitingApproval;
+
+  /// No description provided for @semDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get semDone;
+
+  /// No description provided for @doneWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your SACCO'**
+  String get doneWaitingTitle;
+
+  /// No description provided for @doneSetUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are set up'**
+  String get doneSetUpTitle;
+
+  /// No description provided for @doneWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO must approve this phone before you can sign in.'**
+  String get doneWaitingBody;
+
+  /// No description provided for @doneSetUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now sign in with your member number and credential.'**
+  String get doneSetUpBody;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @reportLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {name} lost?'**
+  String reportLostTitle(String name);
+
+  /// No description provided for @removeDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeDeviceTitle(String name);
+
+  /// No description provided for @thisPhoneLower.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone'**
+  String get thisPhoneLower;
+
+  /// No description provided for @reportLostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone and all its sessions end at once. We recommend you also change your credential.'**
+  String get reportLostBody;
+
+  /// No description provided for @removeDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone can no longer sign in to your account.'**
+  String get removeDeviceBody;
+
+  /// No description provided for @enrolAgainNote.
+  ///
+  /// In en, this message translates to:
+  /// **' You will have to enrol again to use this phone.'**
+  String get enrolAgainNote;
+
+  /// No description provided for @reportLostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report lost'**
+  String get reportLostAction;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAction;
+
+  /// No description provided for @reportedLostSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported lost. {n} session(s) ended.'**
+  String reportedLostSnack(int n);
+
+  /// No description provided for @changeCredentialPrecaution.
+  ///
+  /// In en, this message translates to:
+  /// **' Change your credential as a precaution.'**
+  String get changeCredentialPrecaution;
+
+  /// No description provided for @loadingDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading devices'**
+  String get loadingDevices;
+
+  /// No description provided for @thisPhoneChip.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get thisPhoneChip;
+
+  /// No description provided for @deviceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String deviceAdded(String date);
+
+  /// No description provided for @deviceLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String deviceLastUsed(String date);
+
+  /// No description provided for @deviceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {fingerprint}'**
+  String deviceKey(String fingerprint);
+
+  /// No description provided for @deviceKeyProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Key protection: {level}'**
+  String deviceKeyProtection(String level);
+
+  /// No description provided for @keyProtSoftwareNoTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'software (no money transfers)'**
+  String get keyProtSoftwareNoTransfers;
+
+  /// No description provided for @levelSecureHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'secure hardware'**
+  String get levelSecureHardware;
+
+  /// No description provided for @levelStrongBox.
+  ///
+  /// In en, this message translates to:
+  /// **'StrongBox'**
+  String get levelStrongBox;
+
+  /// No description provided for @levelEnclave.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Enclave'**
+  String get levelEnclave;
+
+  /// No description provided for @keyProtVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}, verified by your SACCO'**
+  String keyProtVerified(String level);
+
+  /// No description provided for @keyProtClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}, not verified'**
+  String keyProtClaimed(String level);
+
+  /// No description provided for @credentialChangedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your credential was changed. Other phones were signed out.'**
+  String get credentialChangedDone;
+
+  /// No description provided for @currentCredentialWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current credential is not correct.'**
+  String get currentCredentialWrong;
+
+  /// No description provided for @currentCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Current credential'**
+  String get currentCredential;
+
+  /// No description provided for @enterCurrentCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current credential'**
+  String get enterCurrentCredential;
+
+  /// No description provided for @repeatNewCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat new credential'**
+  String get repeatNewCredential;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language of the app'**
+  String get languageHint;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone language'**
+  String get languageSystem;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageAmharic.
+  ///
+  /// In en, this message translates to:
+  /// **'አማርኛ'**
+  String get languageAmharic;
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer between my accounts'**
+  String get transferTitle;
+
+  /// No description provided for @transferHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer history'**
+  String get transferHistory;
+
+  /// No description provided for @fromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From account'**
+  String get fromAccount;
+
+  /// No description provided for @toAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get toAccount;
+
+  /// No description provided for @amountEtb.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (ETB)'**
+  String get amountEtb;
+
+  /// No description provided for @referenceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (optional)'**
+  String get referenceOptional;
+
+  /// No description provided for @reviewTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Review transfer'**
+  String get reviewTransfer;
+
+  /// No description provided for @confirmTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm transfer'**
+  String get confirmTransfer;
+
+  /// No description provided for @changeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Change details'**
+  String get changeDetails;
+
+  /// No description provided for @getNewQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new quote'**
+  String get getNewQuote;
+
+  /// No description provided for @mobileCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mobile credential'**
+  String get mobileCredential;
+
+  /// No description provided for @checkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check status'**
+  String get checkStatus;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @newTransferAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Make another transfer'**
+  String get newTransferAgain;
+
+  /// No description provided for @viewReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get viewReceipt;
+
+  /// No description provided for @transfersUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers are not available'**
+  String get transfersUnavailableTitle;
+
+  /// No description provided for @transfersUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO has not switched on transfers from the app.'**
+  String get transfersUnavailableMessage;
+
+  /// No description provided for @phoneBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers are not available from this phone'**
+  String get phoneBlockedTitle;
+
+  /// No description provided for @phoneBlockedDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO has not verified this phone\'s key. Banking views still work.'**
+  String get phoneBlockedDefault;
+
+  /// No description provided for @noEligibleAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least two active savings accounts that allow this transfer.'**
+  String get noEligibleAccounts;
+
+  /// No description provided for @nothingMovedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has moved yet. Money moves only after you confirm.'**
+  String get nothingMovedYet;
+
+  /// No description provided for @dailyLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily transfer limit'**
+  String get dailyLimitLabel;
+
+  /// No description provided for @usedTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Used today'**
+  String get usedTodayLabel;
+
+  /// No description provided for @remainingTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining today'**
+  String get remainingTodayLabel;
+
+  /// No description provided for @noDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO has not set a daily transfer limit.'**
+  String get noDailyLimit;
+
+  /// No description provided for @availableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get availableLabel;
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get validUntil;
+
+  /// No description provided for @expiredWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expiredWord;
+
+  /// No description provided for @secondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}s'**
+  String secondsLeft(int n);
+
+  /// No description provided for @receiptNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get receiptNumberLabel;
+
+  /// No description provided for @referenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get referenceLabel;
+
+  /// No description provided for @balanceAfterTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance after transfer'**
+  String get balanceAfterTransfer;
+
+  /// No description provided for @totalDebitedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debited'**
+  String get totalDebitedLabel;
+
+  /// No description provided for @feeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get feeLabel;
+
+  /// No description provided for @amountWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountWord;
+
+  /// No description provided for @startedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get startedLabel;
+
+  /// No description provided for @confirmedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get confirmedLabel;
+
+  /// No description provided for @postedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get postedLabel;
+
+  /// No description provided for @receiptHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptHeading;
+
+  /// No description provided for @transferWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transferWord;
+
+  /// No description provided for @emptyHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transfers yet'**
+  String get emptyHistoryTitle;
+
+  /// No description provided for @emptyHistoryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers you make between your own accounts appear here, including those waiting for approval.'**
+  String get emptyHistoryMessage;
+
+  /// No description provided for @reviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your transfer'**
+  String get reviewHeading;
+
+  /// No description provided for @reviewFinalDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debited from your account'**
+  String get reviewFinalDebit;
+
+  /// No description provided for @reviewCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received by the destination'**
+  String get reviewCredited;
+
+  /// No description provided for @feeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee for this transfer'**
+  String get feeNone;
+
+  /// No description provided for @feeBreakdownWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} (waived)'**
+  String feeBreakdownWaived(String code);
+
+  /// No description provided for @continueToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to confirmation'**
+  String get continueToConfirm;
+
+  /// No description provided for @reviewFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the total that will be debited. You will enter your credential on the next step.'**
+  String get reviewFirstHint;
+
+  /// No description provided for @quoteChargesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The charge is the one your SACCO\'s fee schedule gives now. If it changes before you confirm, the transfer is refused and you get a new quote.'**
+  String get quoteChargesNote;
+
+  /// No description provided for @quoteExpiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote has expired. Nothing has moved.'**
+  String get quoteExpiredBanner;
+
+  /// No description provided for @phaseStepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking this phone\'s key…'**
+  String get phaseStepUp;
+
+  /// No description provided for @phaseSigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing with this phone\'s key…'**
+  String get phaseSigning;
+
+  /// No description provided for @phaseSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to your SACCO…'**
+  String get phaseSubmitting;
+
+  /// No description provided for @phaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get phaseWait;
+
+  /// No description provided for @problemNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account to take money from.'**
+  String get problemNoSource;
+
+  /// No description provided for @problemNoDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account to send money to.'**
+  String get problemNoDestination;
+
+  /// No description provided for @problemSameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different accounts.'**
+  String get problemSameAccount;
+
+  /// No description provided for @problemBadAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount with at most two decimals, for example 250.00.'**
+  String get problemBadAmount;
+
+  /// No description provided for @problemZeroAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be more than zero.'**
+  String get problemZeroAmount;
+
+  /// No description provided for @problemSourceNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Money cannot be taken from this account.'**
+  String get problemSourceNotAllowed;
+
+  /// No description provided for @problemDestinationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Money cannot be sent to this account.'**
+  String get problemDestinationNotAllowed;
+
+  /// No description provided for @problemInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is more than the available balance of the account.'**
+  String get problemInsufficient;
+
+  /// No description provided for @problemOverDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is over what is left of your daily transfer limit.'**
+  String get problemOverDailyLimit;
+
+  /// No description provided for @problemReferenceTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference can have at most 140 characters.'**
+  String get problemReferenceTooLong;
+
+  /// No description provided for @statusPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed'**
+  String get statusPosted;
+
+  /// No description provided for @statusPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get statusPendingApproval;
+
+  /// No description provided for @statusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Being processed'**
+  String get statusSubmitted;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer not completed'**
+  String get statusFailed;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer rejected'**
+  String get statusRejected;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer expired'**
+  String get statusExpired;
+
+  /// No description provided for @statusReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer reversed'**
+  String get statusReversed;
+
+  /// No description provided for @statusQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed'**
+  String get statusQuoted;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get statusUnknown;
+
+  /// No description provided for @bodyPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO has recorded this transfer.'**
+  String get bodyPosted;
+
+  /// No description provided for @bodyPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO must approve this transfer first. No money has moved yet.'**
+  String get bodyPendingApproval;
+
+  /// No description provided for @bodySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO received the transfer and is processing it. It is not confirmed as posted yet.'**
+  String get bodySubmitted;
+
+  /// No description provided for @bodyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO could not complete this transfer. No money has moved.'**
+  String get bodyFailed;
+
+  /// No description provided for @bodyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SACCO did not approve this transfer. No money has moved.'**
+  String get bodyRejected;
+
+  /// No description provided for @bodyExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer was not confirmed in time or was cancelled. No money has moved.'**
+  String get bodyExpired;
+
+  /// No description provided for @bodyReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer was posted and later reversed by your SACCO.'**
+  String get bodyReversed;
+
+  /// No description provided for @bodyQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer has not been confirmed. No money has moved.'**
+  String get bodyQuoted;
+
+  /// No description provided for @bodyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The status is not one this app knows. Treat it as not completed and ask your SACCO.'**
+  String get bodyUnknown;
+
+  /// No description provided for @failureInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'The available balance was not enough.'**
+  String get failureInsufficient;
+
+  /// No description provided for @failureRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the accounts is frozen or restricted.'**
+  String get failureRestricted;
+
+  /// No description provided for @failureNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the accounts is not active.'**
+  String get failureNotActive;
+
+  /// No description provided for @failureLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A limit on the account was exceeded.'**
+  String get failureLimit;
+
+  /// No description provided for @failurePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'The account\'s product rules do not allow it.'**
+  String get failurePolicy;
+
+  /// No description provided for @failureDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily transfer limit was reached.'**
+  String get failureDaily;
+
+  /// No description provided for @failureCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'The charges changed after the quote. Get a new quote.'**
+  String get failureCharges;
+
+  /// No description provided for @failureQuoteOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The quote did not state its charges. Get a new quote.'**
+  String get failureQuoteOutdated;
+
+  /// No description provided for @rejectionApprovalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval request expired.'**
+  String get rejectionApprovalExpired;
+
+  /// No description provided for @rejectionApprovalCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval request was cancelled.'**
+  String get rejectionApprovalCancelled;
+
+  /// No description provided for @flowQuoteMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The SACCO\'s answer did not match the transfer you asked for, so nothing was signed. Please try again.'**
+  String get flowQuoteMismatch;
+
+  /// No description provided for @flowCredentialRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The confirmation was not accepted. Check your mobile credential and try again. Nothing has moved.'**
+  String get flowCredentialRejected;
+
+  /// No description provided for @flowExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote has expired. Nothing has moved. Get a new quote to continue.'**
+  String get flowExpired;
+
+  /// No description provided for @flowSignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not sign with its key. Nothing has moved.'**
+  String get flowSignFailed;
+
+  /// No description provided for @flowUnknownOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm what happened to this transfer. Nothing will be sent again until its status is known. Check the status below.'**
+  String get flowUnknownOutcome;
+
+  /// No description provided for @flowStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The status could not be read right now. Try again in a moment. Do not start the transfer again until you have seen its status.'**
+  String get flowStatusFailed;
+
+  /// No description provided for @flowSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended before the outcome was known. Sign in and open Transfer history to see what happened. Do not repeat the transfer until you have checked.'**
+  String get flowSessionEnded;
+
+  /// No description provided for @flowNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer was not submitted and no money moved. You can confirm it again while the quote is valid.'**
+  String get flowNotSubmitted;
+
+  /// No description provided for @unknownOutcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We are not sure this transfer went through'**
+  String get unknownOutcomeTitle;
+
+  /// No description provided for @memberStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get memberStatusActive;
+
+  /// No description provided for @memberStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get memberStatusSuspended;
+
+  /// No description provided for @memberStatusExited.
+  ///
+  /// In en, this message translates to:
+  /// **'Exited'**
+  String get memberStatusExited;
+
+  /// No description provided for @memberStatusDeceased.
+  ///
+  /// In en, this message translates to:
+  /// **'Deceased'**
+  String get memberStatusDeceased;
+
+  /// No description provided for @memberStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get memberStatusPending;
+
+  /// No description provided for @memberStatusDormant.
+  ///
+  /// In en, this message translates to:
+  /// **'Dormant'**
+  String get memberStatusDormant;
 }
 
 class _AppLocalizationsDelegate
@@ -1282,7 +2600,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['am', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1291,6 +2609,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'am':
+      return AppLocalizationsAm();
     case 'en':
       return AppLocalizationsEn();
   }

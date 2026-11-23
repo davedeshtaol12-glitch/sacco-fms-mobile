@@ -63,10 +63,21 @@ class TransferOptions {
 }
 
 /// `POST /transfers/quote`: an intent bound to this session and device. Nothing has moved. [message] is the exact text the device signs.
+/// One charge of the SACCO's own fee schedules behind the quoted fee.
+class QuoteCharge {
+  const QuoteCharge({required this.code, required this.total, required this.waived});
+  final String code;
+  final Money total;
+  final bool waived;
+}
+
 class TransferQuote {
-  const TransferQuote({required this.intentId, required this.status, required this.sourceAccountNumber, required this.destinationAccountNumber, required this.amount, required this.reference, required this.expiresAt, required this.message, required this.nonce, required this.note});
+  const TransferQuote({required this.intentId, required this.status, required this.sourceAccountNumber, required this.destinationAccountNumber, required this.amount, required this.fee, required this.totalDebit, required this.amountCredited, this.charges = const [], required this.reference, required this.expiresAt, required this.message, required this.nonce, required this.note});
   final String intentId, status, sourceAccountNumber, destinationAccountNumber, message, nonce, note;
-  final Money amount;
+
+  /// The SACCO's authoritative figures, fixed when the quote is made and part of the text the device signs: the amount, the charge (an explicit zero when there is none), the total taken from the source and the amount the destination receives.
+  final Money amount, fee, totalDebit, amountCredited;
+  final List<QuoteCharge> charges;
   final String? reference;
   final DateTime expiresAt;
   factory TransferQuote.fromJson(Map<String, dynamic> j) => TransferQuote(
@@ -75,6 +86,10 @@ class TransferQuote {
         sourceAccountNumber: j['sourceAccountNumber'] as String,
         destinationAccountNumber: j['destinationAccountNumber'] as String,
         amount: Money.fromJson(j['amount']),
+        fee: Money.fromJson(j['fee']),
+        totalDebit: Money.fromJson(j['totalDebit']),
+        amountCredited: Money.fromJson(j['amountCredited']),
+        charges: ((j['charges'] as List?) ?? const []).map((e) => QuoteCharge(code: (e as Map)['code'] as String, total: Money.fromJson(e['total']), waived: e['waived'] == true)).toList(),
         reference: j['reference'] as String?,
         expiresAt: DateTime.parse(j['expiresAt'] as String),
         message: j['message'] as String,
@@ -118,12 +133,12 @@ enum TransferStatus {
 
 /// `POST /transfers/{id}/confirm`, `GET /transactions/{id}` and the items of `GET /transactions`.
 class TransferTransaction {
-  const TransferTransaction({required this.id, required this.statusText, required this.amount, required this.sourceAccountNumber, required this.destinationAccountNumber, required this.reference, required this.receiptNumber, required this.createdAt, required this.confirmedAt, required this.expiresAt, required this.sourceBalanceAfter, required this.awaitingApproval, required this.failureCode, required this.message});
+  const TransferTransaction({required this.id, required this.statusText, required this.amount, required this.sourceAccountNumber, required this.destinationAccountNumber, required this.reference, required this.receiptNumber, required this.createdAt, required this.confirmedAt, required this.expiresAt, required this.sourceBalanceAfter, required this.awaitingApproval, required this.failureCode, required this.message, this.fee, this.totalDebit, this.amountCredited});
   final String id, statusText, sourceAccountNumber, destinationAccountNumber;
   final Money amount;
   final String? reference, receiptNumber, failureCode, message;
   final DateTime? createdAt, confirmedAt, expiresAt;
-  final Money? sourceBalanceAfter;
+  final Money? sourceBalanceAfter, fee, totalDebit, amountCredited;
   final bool awaitingApproval;
 
   TransferStatus get status => TransferStatus.parse(statusText);
@@ -145,6 +160,9 @@ class TransferTransaction {
       awaitingApproval: j['awaitingApproval'] == true,
       failureCode: j['failureCode'] as String?,
       message: j['message'] as String?,
+      fee: j['fee'] == null ? null : Money.fromJson(j['fee']),
+      totalDebit: j['totalDebit'] == null ? null : Money.fromJson(j['totalDebit']),
+      amountCredited: j['amountCredited'] == null ? null : Money.fromJson(j['amountCredited']),
     );
   }
   @override

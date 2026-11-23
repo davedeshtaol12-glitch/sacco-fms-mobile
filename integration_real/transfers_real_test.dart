@@ -73,6 +73,7 @@ class Rig {
     flow.setAmount(amount);
     flow.setReference(reference);
     await flow.requestQuote(o);
+    if (state.stage == FlowStage.review) flow.acknowledge(); // the member has read the final debit and continues
   }
 }
 
@@ -88,8 +89,8 @@ Future<Phone> enrolled(String m, String phone) async {
 }
 
 /// Source, destination, clearing account and the ledger, recomputed independently of the app and of the API's own balances.
-void reconcile({required String intentId, required String srcAccount, required String dstAccount, required double srcBefore, required double dstBefore, required double amount}) {
-  expect(ledger(srcAccount), closeTo(srcBefore - amount, 0.001), reason: 'source recomputed from its ledger lines');
+void reconcile({required String intentId, required String srcAccount, required String dstAccount, required double srcBefore, required double dstBefore, required double amount, double fee = 0}) {
+  expect(ledger(srcAccount), closeTo(srcBefore - amount - fee, 0.001), reason: 'source recomputed from its ledger lines (amount plus charge)');
   expect(ledger(dstAccount), closeTo(dstBefore + amount, 0.001), reason: 'destination recomputed from its ledger lines');
   final out = sql("select out_journal_id from mobile_evidence where intent_id='$intentId' and out_journal_id is not null limit 1");
   final inn = sql("select in_journal_id from mobile_evidence where intent_id='$intentId' and in_journal_id is not null limit 1");
@@ -210,7 +211,7 @@ void main() {
     final q = r.state.quote!;
     await expectLater(r.repo.confirm(q.intentId, signature: await r.repo.sign(q.message), credential: good), throwsA(isA<GoneFailure>()));
     await r.flow.confirm(good);
-    expect(r.state.error, isNotNull);
+    expect(r.state.error != null || r.state.issue != null, isTrue);
     expect(journals(), j0);
   }, timeout: const Timeout(Duration(seconds: 120)));
 
@@ -281,13 +282,62 @@ void main() {
     r.dropping.dropRequest = true;
     await r.flow.confirm(good);
     expect(r.state.stage, FlowStage.review);
-    expect(r.state.error, FlowMessages.notSubmitted);
+    expect(r.state.issue, FlowIssue.notSubmitted);
     expect(journals(), j0, reason: 'nothing posted');
     await r.flow.confirm(good);
     expect(r.state.result!.status, TransferStatus.posted);
     expect(r.state.result!.id, intent);
     expect(sql("select count(*) from mobile_transaction_intents where member_id='${ids['TR-8']}'"), '1', reason: 'one intent for the whole story');
     expect(journals(), j0 + 2);
+  });
+
+  test('charges: the quote states the SACCO\'s fee schedule, the device signs it, the engine charges exactly that, and a changed charge refuses the transfer', () async {
+    var income = sql("select id from gl_accounts where account_code='4100'");
+    if (income.isEmpty) income = (await admin.post('/api/v1/ledger/accounts', data: {'accountCode': '4100', 'name': 'Fee income', 'accountType': 'INCOME'})).data['id'] as String;
+    final sch = await admin.post('/api/v1/fees/schedules', data: {'code': 'TRF', 'name': 'Transfer fee', 'appliesTo': 'SAVINGS_TRANSFER', 'method': 'FIXED', 'fixedAmount': '5.00', 'incomeGlId': income, 'effectiveFrom': DateTime.now().subtract(const Duration(days: 1)).toIso8601String().substring(0, 10)});
+    expect(sch.statusCode, 200, reason: '${sch.data}');
+    final p = await enrolled('TR-10', '0933000010');
+    final r = Rig(p);
+    final j0 = journals();
+    await r.quote('TR-10', 'A', 'B', '100.00');
+    expect(r.state.stage, FlowStage.review, reason: r.state.error);
+    final q = r.state.quote!;
+    expect(q.fee.cents, 500, reason: 'the charge comes from the fee schedule, not from the app');
+    expect(q.totalDebit.cents, 10500);
+    expect(q.amountCredited.cents, 10000);
+    expect(q.message, startsWith('SACCO-MOBILE-V2|TXN|'));
+    await r.flow.confirm(good);
+    expect(r.state.result!.status, TransferStatus.posted, reason: r.state.error);
+    final t = r.state.result!;
+    reconcile(intentId: t.id, srcAccount: ids['TR-10-A']!, dstAccount: ids['TR-10-B']!, srcBefore: 1000, dstBefore: 0, amount: 100, fee: 5);
+    final receipt = await r.repo.receipt(t.id);
+    expect(receipt.fee.cents, 500);
+    expect(receipt.totalDebited.cents, 10500);
+    expect(double.parse(sql("select coalesce(sum(credit-debit),0) from journal_lines where account_id='$income'")), closeTo(5.0, 0.001), reason: 'the fee income account holds exactly the charge');
+    expect(journals(), greaterThan(j0));
+    // a charge that changes after the quote: the transfer is refused and nothing posts
+    r.flow.reset();
+    final j1 = journals();
+    await r.quote('TR-10', 'A', 'B', '50.00');
+    expect(r.state.quote!.fee.cents, 500);
+    final sch2 = await admin.post('/api/v1/fees/schedules', data: {'code': 'TRF2', 'name': 'Second fee', 'appliesTo': 'SAVINGS_TRANSFER', 'method': 'FIXED', 'fixedAmount': '2.00', 'incomeGlId': income, 'effectiveFrom': DateTime.now().subtract(const Duration(days: 1)).toIso8601String().substring(0, 10)});
+    expect(sch2.statusCode, 200, reason: '${sch2.data}');
+    final intent = r.state.quote!.intentId;
+    await r.flow.confirm(good);
+    expect(r.state.stage, FlowStage.result, reason: '${r.state.stage} ${r.state.error}');
+    expect(r.state.result!.status, TransferStatus.failed);
+    expect(r.state.result!.failureCode, 'CHARGES_CHANGED');
+    expect(journals(), j1, reason: 'a refused transfer posts nothing');
+    expect(sql("select status from mobile_transaction_intents where id='$intent'"), 'FAILED');
+    expect(ledger(ids['TR-10-A']!), closeTo(895, 0.001));
+    r.flow.reset();
+    await r.quote('TR-10', 'A', 'B', '50.00');
+    expect(r.state.quote!.fee.cents, 700, reason: 'a new quote shows the new charges');
+    // the later tests in this run assume no charges: both schedules are deactivated
+    for (final c in ['TRF', 'TRF2']) {
+      final id = sql("select id from fee_schedules where code='$c'");
+      expect((await admin.post('/api/v1/fees/schedules/$id/deactivate')).statusCode, 200);
+    }
   });
 
   test('approval policy: a transfer waits (no money, no journal), is POSTED after approval, and a rejected one never posts', () async {
@@ -331,4 +381,5 @@ void main() {
     expect(ledger(ids['TR-9-B']!), closeTo(70, 0.001));
     expect(((await admin.get('/api/v1/mobile-admin/evidence/verify')).data as Map)['ok'], isTrue);
   });
+
 }
