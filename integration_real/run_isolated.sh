@@ -9,7 +9,7 @@
 set -euo pipefail
 CORE="${CORE:-../../sacco-fms-core}"; PG="${PG:-sacco-fms-core-postgres-1}"; NET="${NET:-sacco-fms-core_default}"
 DB=sacco_fms_http; NAME=sacco-http; ADMIN_PASS='Flut-Check-Pass-2026'
-JAR="$(cd "$CORE" && pwd)/target/sacco-fms-core-0.1.0.jar"; DBP=$(grep '^DB_PASSWORD=' "$CORE/.env" | cut -d= -f2-); JW=$(grep '^JWT_SECRET=' "$CORE/.env" | cut -d= -f2-)
+JAR="$(cd "$CORE" && pwd)/target/sacco-fms-core-0.1.0.jar"; DBP=$(grep '^DB_PASSWORD=' "$CORE/.env" | cut -d= -f2-); JW="$(openssl rand -hex 32)"   # a fresh throw-away secret: the application refuses the example secret that .env.example ships
 docker rm -f $NAME >/dev/null 2>&1 || true
 docker exec $PG psql -U sacco -d postgres -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)" -c "CREATE DATABASE $DB OWNER sacco" >/dev/null
 MSYS_NO_PATHCONV=1 docker run -d --name $NAME --network "$NET" -p 127.0.0.1:18080:8080 -v "$JAR":/app.jar:ro \
