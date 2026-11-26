@@ -60,7 +60,20 @@ void main() {
       expect(AppConfig.fromJson(dev, releaseMode: false).isDevelopment, isTrue);
       expect(() => AppConfig.fromJson(dev, releaseMode: true), throwsA(isA<ConfigException>()));
       final ex = jsonDecode(File('assets/config/installation.example.json').readAsStringSync()) as Map<String, dynamic>;
-      expect(AppConfig.fromJson(ex, releaseMode: true).environment, AppEnvironment.production);
+      // the example is a template: it is a valid production file only once the SACCO has replaced the placeholders
+      expect(() => AppConfig.fromJson(ex, releaseMode: true), throwsA(isA<ConfigException>()));
+      final filled = Map<String, dynamic>.from(ex)..['apiBaseUrl'] = 'https://api.pilot-sacco.org'..['tenantCode'] = 'PILOT1';
+      expect(AppConfig.fromJson(filled, releaseMode: true).environment, AppEnvironment.production);
+    });
+    test('release gates: a release can never run a development installation, the example placeholders, plain http or member transfers', () {
+      final base = jsonDecode(File('assets/config/installation.example.json').readAsStringSync()) as Map<String, dynamic>
+        ..['apiBaseUrl'] = 'https://api.pilot-sacco.org'
+        ..['tenantCode'] = 'PILOT1';
+      expect(() => AppConfig.fromJson({...base, 'environment': 'development', 'apiBaseUrl': 'http://10.0.2.2:8080'}, releaseMode: true), throwsA(isA<ConfigException>()), reason: 'development outbox of one-time codes');
+      expect(() => AppConfig.fromJson({...base, 'apiBaseUrl': 'http://api.pilot-sacco.org'}, releaseMode: true), throwsA(isA<ConfigException>()), reason: 'plain http');
+      expect(() => AppConfig.fromJson({...base, 'features': {'transfers': true}}, releaseMode: true), throwsA(isA<ConfigException>()), reason: 'production transfers');
+      expect(() => AppConfig.fromJson({...base, 'environment': 'staging', 'features': {'transfers': true}}, releaseMode: true), returnsNormally, reason: 'an isolated staging installation may test transfers (the server still gates them)');
+      expect(AppConfig.fromJson(base, releaseMode: true).features.transfers, isFalse);
     });
   });
 

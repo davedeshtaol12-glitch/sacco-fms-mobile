@@ -115,6 +115,10 @@ class AppConfig {
     if (env == AppEnvironment.production && Features.fromJson(json['features']).transfers) {
       throw ConfigException('features.transfers must not be set in a production installation (member transfers are not released)');
     }
+    // The shipped example file is a template, not an installation: a release build refuses its placeholder values.
+    if (releaseMode && (uri.host.endsWith('.example') || (json['tenantCode'] as String?)?.trim() == 'YOURSACCO')) {
+      throw ConfigException('The installation file still holds the example placeholders (apiBaseUrl / tenantCode)');
+    }
     final tenant = (json['tenantCode'] as String?)?.trim() ?? '';
     if (!RegExp(r'^[A-Za-z0-9_-]{2,40}$').hasMatch(tenant)) throw ConfigException('tenantCode is missing or not valid');
     final b = json['branding'];
